@@ -15,7 +15,7 @@ All of these pass before every commit:
 
 - No emojis anywhere.
 - No comments in scripts and JSON files. Comments are only allowed in Markdown.
-- Scripts are POSIX `sh` (`#!/bin/sh`, `set -eu`), executable (mode `100755`), pass `shellcheck --shell=sh`, and never print, log or store a token.
+- Scripts are POSIX `sh` (`#!/bin/sh`, `set -eu`), executable (mode `100755`), pass `shellcheck --shell=sh`, and never print, log or store a token. The repository `.shellcheckrc` disables SC2016 only.
 - Never read, print or store a real agent-view token. Tests never contact a real agent-view server.
 - Skill format: every skill is `skills/<skill-name>/SKILL.md` with frontmatter (`name` equal to the directory, `description` of 1 to 1024 characters) and fewer than 500 lines. Details go to `references/`. Files of a skill are named by paths relative to the skill directory.
 - Layout: only skill directories live in `skills/`. A skill never contains tests or fixtures, those live in `tests/`. Scratch files go to `.cache/`, which is git-ignored.

@@ -17,7 +17,7 @@ fail() {
 
 new_case() {
   stubs="$base/$1/stubs"
-  rm -rf "$base/$1"
+  rm -rf "${base:?}/$1"
   mkdir -p "$stubs"
   ln -s "$real_node" "$stubs/node"
   cat > "$stubs/agent-view" <<'STUB'

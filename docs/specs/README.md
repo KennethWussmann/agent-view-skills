@@ -43,6 +43,7 @@ package.json                    Pi package manifest
 README.md                       what the repo is, skill list, layout rules, installing through Pi
 AGENTS.md                       rules for agents working in this repository
 .gitignore                      .cache/ and node_modules/
+.shellcheckrc                   disables SC2016 only
 .github/workflows/ci.yml        CI
 docs/specs/                     these specs
 scripts/

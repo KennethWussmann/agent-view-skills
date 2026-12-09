@@ -14,7 +14,7 @@ fail() {
 
 fixture() {
   root="$base/$1"
-  rm -rf "$root"
+  rm -rf "${root:?}"
   mkdir -p "$root/skills"
 }
 

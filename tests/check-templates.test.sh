@@ -14,7 +14,7 @@ fail() {
 
 fixture() {
   root="$base/$1"
-  rm -rf "$root"
+  rm -rf "${root:?}"
   mkdir -p "$root/skills/s/assets/widgets" "$root/skills/s/assets/questionnaires"
   echo '{}' > "$root/skills/s/assets/widgets/a.json"
   echo '{}' > "$root/skills/s/assets/questionnaires/q.json"
@@ -63,7 +63,7 @@ grep -Fx "skills/s/assets/widgets/bad.json: widget is broken" "$base/err" > /dev
 grep -Fx "check-templates: 1 problems" "$base/err" > /dev/null || fail "problem" "got: $(cat "$base/err")"
 
 fixture none
-rm -rf "$root/skills"
+rm -rf "${root:?}/skills"
 stub
 run "$base/stub"
 [ "$rc" -eq 0 ] || fail "none" "exit $rc"
