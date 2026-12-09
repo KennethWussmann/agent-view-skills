@@ -1,0 +1,9 @@
+{
+  "title": "Job progress",
+  "blocks": [
+    { "type": "badge", "id": "state", "label": "Running", "tone": "info" },
+    { "type": "progress", "id": "overall", "label": "Overall", "value": 40 },
+    { "type": "fields", "id": "counts", "items": [{ "label": "Done", "value": "4" }, { "label": "Total", "value": "10" }] },
+    { "type": "text", "id": "current", "text": "Current step: Step 5 of 10" }
+  ]
+}

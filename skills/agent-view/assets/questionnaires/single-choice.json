@@ -1,0 +1,16 @@
+{
+  "title": "Choose an option",
+  "questions": [
+    {
+      "id": "choice",
+      "prompt": "Which option should be used?",
+      "type": "single",
+      "allowOther": false,
+      "options": [
+        { "value": "option-a", "label": "Option A", "description": "The first option" },
+        { "value": "option-b", "label": "Option B", "description": "The second option", "recommended": true },
+        { "value": "option-c", "label": "Option C", "description": "The third option" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Confirm",
+  "display": "inline",
+  "allowComment": false,
+  "questions": [
+    {
+      "id": "confirm",
+      "prompt": "Go ahead with the planned step?",
+      "type": "button",
+      "options": [
+        { "value": "go", "label": "Go ahead", "style": "primary" },
+        { "value": "abort", "label": "Abort", "style": "destructive" }
+      ]
+    }
+  ]
+}

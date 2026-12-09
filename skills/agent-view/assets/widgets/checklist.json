@@ -1,0 +1,17 @@
+{
+  "title": "Checklist",
+  "blocks": [
+    { "type": "progress", "id": "overall", "label": "Steps done", "value": 40 },
+    {
+      "type": "fields",
+      "id": "steps",
+      "items": [
+        { "label": "Step 1", "value": "Done" },
+        { "label": "Step 2", "value": "Done" },
+        { "label": "Step 3", "value": "In progress" },
+        { "label": "Step 4", "value": "Open" },
+        { "label": "Step 5", "value": "Open" }
+      ]
+    }
+  ]
+}

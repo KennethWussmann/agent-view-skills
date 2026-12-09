@@ -1,0 +1,17 @@
+{
+  "title": "Countdown",
+  "blocks": [
+    { "type": "badge", "id": "state", "label": "Counting down", "tone": "warning" },
+    { "type": "progress", "id": "elapsed", "label": "Elapsed", "value": 25 },
+    {
+      "type": "fields",
+      "id": "times",
+      "items": [
+        { "label": "Started", "value": "10:00" },
+        { "label": "Ends at", "value": "10:20" },
+        { "label": "Remaining", "value": "15 min" }
+      ]
+    },
+    { "type": "text", "id": "note", "text": "This widget is updated with `widget set` while the timer runs." }
+  ]
+}

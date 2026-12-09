@@ -1,0 +1,18 @@
+{
+  "title": "Figures",
+  "blocks": [
+    {
+      "type": "fields",
+      "id": "figures",
+      "items": [
+        { "label": "Metric A", "value": "120" },
+        { "label": "Metric B", "value": "48" },
+        { "label": "Metric C", "value": "7.5" },
+        { "label": "Metric D", "value": "3 / 10" },
+        { "label": "Metric E", "value": "92%" },
+        { "label": "Metric F", "value": "15 min" }
+      ]
+    },
+    { "type": "badge", "id": "state", "label": "Stable", "tone": "neutral" }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "title": "Planning form",
+  "intro": "A few questions to plan the next step. Some questions only appear after earlier answers.",
+  "display": "pane",
+  "questions": [
+    {
+      "id": "kind",
+      "label": "Kind",
+      "prompt": "Which kind of plan do you want?",
+      "type": "single",
+      "allowOther": false,
+      "options": [
+        { "value": "short", "label": "Short" },
+        { "value": "long", "label": "Long" },
+        { "value": "custom", "label": "Custom" }
+      ]
+    },
+    {
+      "id": "topics",
+      "label": "Topics",
+      "prompt": "Which topics should it cover?",
+      "type": "multi",
+      "allowOther": true,
+      "min": 1,
+      "max": 3,
+      "options": [
+        { "value": "topic-a", "label": "Topic A" },
+        { "value": "topic-b", "label": "Topic B" },
+        { "value": "topic-c", "label": "Topic C" }
+      ]
+    },
+    {
+      "id": "details",
+      "label": "Details",
+      "prompt": "Describe the custom plan.",
+      "type": "text",
+      "multiline": true,
+      "maxLength": 500,
+      "when": [ { "question": "kind", "is": ["custom"] } ]
+    },
+    {
+      "id": "count",
+      "label": "Count",
+      "prompt": "How many items should the plan have?",
+      "type": "number",
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "integer": true,
+      "control": "slider",
+      "default": ["5"],
+      "when": [ { "question": "kind", "isNot": ["short"] } ]
+    },
+    {
+      "id": "remind",
+      "label": "Reminder",
+      "prompt": "Do you want a reminder?",
+      "type": "boolean",
+      "control": "switch",
+      "default": ["false"]
+    },
+    {
+      "id": "when",
+      "label": "Date",
+      "prompt": "On which date should the reminder happen?",
+      "type": "date",
+      "when": [
+        { "question": "remind", "is": ["true"] },
+        { "question": "kind", "is": ["long"] }
+      ],
+      "whenMatch": "any"
+    }
+  ]
+}
