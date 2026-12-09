@@ -1,0 +1,10 @@
+{
+  "name": "agent-view-skills",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Agent Skills for agent-view, the chat that any agent harness drives through the agent-view CLI",
+  "keywords": ["pi-package"],
+  "pi": {
+    "skills": ["./skills"]
+  }
+}
