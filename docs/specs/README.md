@@ -122,7 +122,7 @@ The CI runner has no agent-view CLI, so `check-templates.sh` reports `skipped` t
 - What the repository is in two lines, and that `docs/specs/README.md` is the source of truth.
 - The checks: `sh scripts/validate-skills.sh`, `sh scripts/test.sh`, `sh scripts/check-templates.sh`, all passing before every commit.
 - No emojis anywhere. No comments in scripts and JSON files, comments only in Markdown.
-- Scripts are POSIX `sh` (`#!/bin/sh`, `set -eu`), executable, pass `shellcheck --shell=sh`, and never print, log or store a token.
+- Scripts are POSIX `sh` (`#!/bin/sh`, `set -eu`), executable, pass `shellcheck --shell=sh`, and never print, log or store a token. The repository `.shellcheckrc` disables SC2016 only, because scripts and tests deliberately keep literal `$` in single-quoted strings.
 - Never read, print or store a real agent-view token, never contact a real agent-view server in tests.
 - The skill format, the layout and the neutrality rule of this file.
 - Every change of behaviour or content rules updates `docs/specs/` in the same change.

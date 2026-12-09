@@ -15,7 +15,7 @@ fail() {
 setup() {
   stubs="$base/$1/stubs"
   calls="$base/$1/calls"
-  rm -rf "$base/$1"
+  rm -rf "${base:?}/$1"
   mkdir -p "$stubs"
   : > "$calls"
 }
@@ -87,7 +87,7 @@ check_err "install.sh: AGENT_VIEW_URL is not set, ask the owner for the agent-vi
 case_name="empty url"
 setup empty
 stub_curl "$installer_ok"
-AGENT_VIEW_URL= run sh "$installer"
+AGENT_VIEW_URL='' run sh "$installer"
 check_rc 2
 check_err "install.sh: AGENT_VIEW_URL is not set, ask the owner for the agent-view URL and export it"
 
@@ -122,7 +122,7 @@ grep -Fx "install.sh: the agent-view installer failed" "$base/err" > /dev/null |
 
 case_name="no curl or wget"
 setup nofetch
-stub_path= AGENT_VIEW_URL=https://x.example run /bin/sh "$installer"
+stub_path='' AGENT_VIEW_URL=https://x.example run /bin/sh "$installer"
 check_rc 1
 check_err "install.sh: curl or wget is required"
 
