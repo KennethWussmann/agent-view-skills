@@ -16,11 +16,11 @@ Search finds earlier messages and canvases of a channel by words. It reads the l
 
 ```json
 {
-  "terms": ["deploy", "api"],
-  "messages": [{ "id": "01JD...", "channel": "refactor", "parentId": "01JD...", "body": "api deploy is done", "...": "...", "snippet": "api deploy is done" }],
+  "terms": ["plan", "notes"],
+  "messages": [{ "id": "01JD...", "channel": "general", "parentId": "01JD...", "body": "notes plan is done", "...": "...", "snippet": "notes plan is done" }],
   "hasMoreMessages": false,
   "messagesCursor": "01JD...",
-  "canvases": [{ "id": "01JD...", "number": 1, "title": "API deploy checklist", "length": 11, "...": "...", "snippet": "build" }],
+  "canvases": [{ "id": "01JD...", "number": 1, "title": "Shared notes", "length": 11, "...": "...", "snippet": "build" }],
   "hasMoreCanvases": false
 }
 ```
@@ -34,7 +34,7 @@ Search finds earlier messages and canvases of a channel by words. It reads the l
 
 - The channel is selected like for other channel-bound commands: `--channel`, then `AGENT_VIEW_CHANNEL`, then the only readable channel (exit 2 otherwise). Read access is enough.
 - Every term must match as a substring, ignoring case. Deleted messages never match.
-- Whitespace separates terms; a phrase needs double quotes, and the quotes must reach the CLI, so put them inside single quotes: `agent-view search '"rollout plan" api'`.
+- Whitespace separates terms; a phrase needs double quotes, and the quotes must reach the CLI, so put them inside single quotes: `agent-view search '"weekly plan" notes'`.
 - Up to 10 terms and 200 characters in total; more exits 6.
 - Canvases match on title or body, and the frontmatter of a canvas is searched like body text. They appear only on the first page.
 - `--limit` applies per kind.

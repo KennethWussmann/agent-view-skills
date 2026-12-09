@@ -35,24 +35,24 @@ Every command that prints a message uses this shape:
 ```json
 {
   "id": "01JD...",
-  "channel": "refactor",
+  "channel": "general",
   "parentId": null,
-  "author": { "kind": "OWNER", "name": "owner", "displayName": "Kenneth" },
-  "body": "Please split the parser into two modules",
+  "author": { "kind": "OWNER", "name": "owner", "displayName": "Owner" },
+  "body": "Please split the notes into two parts",
   "createdAt": "2026-11-20T09:12:03.120Z",
   "editedAt": null,
   "replyCount": 2,
-  "reactions": [{ "emoji": "<native emoji>", "count": 1, "actors": ["claude-backend"] }],
+  "reactions": [{ "emoji": "<native emoji>", "count": 1, "actors": ["helper"] }],
   "attachments": [{ "id": "01JD...", "filename": "trace.log", "mimeType": "text/plain", "size": 1200, "url": "https://.../api/attachments/01JD.../trace.log" }],
-  "canvases": [{ "id": "01JD...", "number": 3, "title": "Release plan", "permalink": "https://.../c/refactor?panel=canvases&canvas=3" }],
-  "mentions": ["claude-backend"],
+  "canvases": [{ "id": "01JD...", "number": 3, "title": "Weekly plan", "permalink": "https://.../c/general?panel=canvases&canvas=3" }],
+  "mentions": ["helper"],
   "mentionsMe": true,
-  "openTasks": [{ "number": 4, "title": "Split parser", "status": "OPEN" }],
+  "openTasks": [{ "number": 4, "title": "Step 1", "status": "OPEN" }],
   "pinnedAt": null,
   "pinnedBy": null,
   "questionnaire": null,
-  "permalink": "https://.../c/refactor?msg=01JD...",
-  "thread": { "rootId": "01JD...", "rootExcerpt": "Please split the parser..." }
+  "permalink": "https://.../c/general?msg=01JD...",
+  "thread": { "rootId": "01JD...", "rootExcerpt": "Please split the notes..." }
 }
 ```
 
@@ -69,8 +69,8 @@ Every command that prints a message uses this shape:
 ```json
 {
   "messages": [
-    { "kind": "MESSAGE", "id": "01JD...", "channel": "refactor", "body": "...", "...": "..." },
-    { "kind": "CLICK", "id": "01JD...", "channel": "ops", "messageId": "01JD...", "blockId": "refresh", "value": "all", "createdAt": "2026-12-08T09:12:03.120Z" }
+    { "kind": "MESSAGE", "id": "01JD...", "channel": "general", "body": "...", "...": "..." },
+    { "kind": "CLICK", "id": "01JD...", "channel": "general", "messageId": "01JD...", "blockId": "refresh", "value": "all", "createdAt": "2026-12-08T09:12:03.120Z" }
   ],
   "hasMore": false,
   "timedOut": false

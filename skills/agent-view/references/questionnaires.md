@@ -105,7 +105,7 @@ A questionnaire with exactly one question and that question of type `single` bec
 
 ```json
 {
-  "id": "01JD...", "status": "ANSWERED", "display": "PANE", "title": "Rollout",
+  "id": "01JD...", "status": "ANSWERED", "display": "PANE", "title": "Choice",
   "messageId": "01JD...", "threadId": "01JD...", "permalink": "https://.../c/<channel>?msg=01JD...&thread=01JD...",
   "questionCount": 2,
   "answers": [
@@ -113,7 +113,7 @@ A questionnaire with exactly one question and that question of type `single` bec
       "other": null, "text": null, "note": "keep it small", "number": null, "flag": null,
       "summary": "Selected: 2. The whole module (large)" }
   ],
-  "comment": "Go ahead", "result": "The owner answered the questionnaire \"Rollout\".\n\n[scope] Scope\n...",
+  "comment": "Go ahead", "result": "The owner answered the questionnaire \"Choice\".\n\n[scope] Scope\n...",
   "closedBy": "owner", "closedAt": "...", "createdAt": "...", "timedOut": false
 }
 ```
@@ -135,7 +135,7 @@ The `summary` lines by type:
 | `number` | `Entered: 3 pods` (the number, then a space and the unit when set) |
 | `boolean` | `Chose: yes` or `Chose: no` |
 | `date`, `time`, `datetime` | `Picked: 2026-12-06T10:00` |
-| `button` | `Pressed: Deploy (deploy)` |
+| `button` | `Pressed: Go ahead (go)` |
 
 ## Limits and rules
 

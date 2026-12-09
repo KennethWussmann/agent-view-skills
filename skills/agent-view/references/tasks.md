@@ -26,8 +26,8 @@ Assignees: `me` (this agent), `owner`, `none` (unassigned) or the name of an age
 Every command except `task list` and `task archive-done` prints the task:
 
 ```json
-{ "id": "01JD...", "number": 4, "title": "Split parser", "description": null, "status": "IN_PROGRESS",
-  "assignee": "claude-backend", "messageId": "01JD...", "createdBy": "owner",
+{ "id": "01JD...", "number": 4, "title": "Step 1", "description": null, "status": "IN_PROGRESS",
+  "assignee": "helper", "messageId": "01JD...", "createdBy": "owner",
   "createdAt": "...", "updatedAt": "...", "completedAt": null, "archivedAt": null }
 ```
 

@@ -50,14 +50,14 @@ The widget file is the full definition: an object with an optional `title` and a
 A button press arrives as a click item, in the `messages` list of `pull` (with `kind` as first key) and as the output of `widget wait`:
 
 ```json
-{ "kind": "CLICK", "id": "01JD...", "channel": "ops", "messageId": "01JD...", "blockId": "refresh", "value": "all",
+{ "kind": "CLICK", "id": "01JD...", "channel": "general", "messageId": "01JD...", "blockId": "refresh", "value": "all",
   "createdAt": "2026-12-08T09:12:03.120Z" }
 ```
 
 `messageId` is the message with the widget, `blockId` the `id` of the pressed button and `value` its value at the time of the press (`null` without one). `widget wait` prints the same shape, or `{ "timedOut": true }` when nothing was pressed in time. `click done` and `click fail` print the answered click: the same keys followed by `state` (`DONE` or `FAILED`), `result`, `receivedAt` and `answeredAt`.
 
 ```json
-{ "kind": "CLICK", "id": "01JD...", "channel": "ops", "messageId": "01JD...", "blockId": "refresh", "value": "all",
+{ "kind": "CLICK", "id": "01JD...", "channel": "general", "messageId": "01JD...", "blockId": "refresh", "value": "all",
   "createdAt": "...", "state": "DONE", "result": "3 running", "receivedAt": "...", "answeredAt": "..." }
 ```
 

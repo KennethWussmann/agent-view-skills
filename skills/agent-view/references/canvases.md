@@ -20,9 +20,9 @@ To show a canvas next to a message, pass `--canvas <ref>` (repeatable) to `post`
 ## Output
 
 ```json
-{ "id": "01JD...", "number": 1, "pinned": false, "title": "Release plan", "body": "## Steps\n\n- build", "version": 3,
-  "permalink": "https://.../c/refactor?panel=canvases&canvas=1",
-  "createdBy": "claude-backend", "updatedBy": "owner", "createdAt": "...", "updatedAt": "..." }
+{ "id": "01JD...", "number": 1, "pinned": false, "title": "Weekly plan", "body": "## Steps\n\n- build", "version": 3,
+  "permalink": "https://.../c/general?panel=canvases&canvas=1",
+  "createdBy": "helper", "updatedBy": "owner", "createdAt": "...", "updatedAt": "..." }
 ```
 
 `canvas list` prints `{ "canvases": [...] }` where each canvas has `length` (the number of characters of the body) instead of `body`. `canvas delete` prints `{ "deleted": "<id>" }`. `version` counts the changes of the canvas and is what `--base-version` compares against. `pinned` tells a tab from an attachment; `permalink` is the link to show to the owner.
@@ -56,8 +56,8 @@ To show a canvas next to a message, pass `--canvas <ref>` (repeatable) to `post`
   tries=0
   while [ "$tries" -lt 5 ]; do
     canvas=$(agent-view canvas get "$ref")
-    version=$(printf '%s' "$canvas" | node -e 'process.stdin.on("data", d => console.log(JSON.parse(d).version))')
-    printf '%s' "$canvas" | node -e 'process.stdin.on("data", d => process.stdout.write(JSON.parse(d).body + "\n- new line\n"))' > .cache/canvas-body.md
+    version=$(printf '%s' "$canvas" | node -e 'console.log(JSON.parse(require("fs").readFileSync(0, "utf8")).version)')
+    printf '%s' "$canvas" | node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(0, "utf8")).body + "\n- new line\n")' > .cache/canvas-body.md
     if agent-view canvas update "$ref" --body - --base-version "$version" < .cache/canvas-body.md; then
       break
     fi

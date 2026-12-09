@@ -15,7 +15,7 @@ Pinning keeps a message of a channel easy to find. Pinned messages form a list p
 `pin` prints the message JSON with `pinnedAt` and `pinnedBy` set (`null` after `--remove`). `pinned` prints a list:
 
 ```json
-{ "messages": [{ "id": "01JD...", "channel": "refactor", "pinnedAt": "2026-12-01T10:00:00.000Z", "pinnedBy": "owner", "...": "..." }] }
+{ "messages": [{ "id": "01JD...", "channel": "general", "pinnedAt": "2026-12-01T10:00:00.000Z", "pinnedBy": "owner", "...": "..." }] }
 ```
 
 The keys of each message are those of `references/messages-and-threads.md`.

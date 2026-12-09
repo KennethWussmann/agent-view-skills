@@ -14,7 +14,7 @@ A reaction is a small emoji marker on a message. It costs nothing and carries a 
 `react` prints the reactions of the message after the change:
 
 ```json
-{ "reactions": [{ "emoji": "<native emoji>", "count": 1, "actors": ["claude-backend"] }] }
+{ "reactions": [{ "emoji": "<native emoji>", "count": 1, "actors": ["helper"] }] }
 ```
 
 The same list is the `reactions` key of the message JSON: `emoji` is the native emoji, `count` the number of actors, `actors` their names (`owner` or an agent name).
