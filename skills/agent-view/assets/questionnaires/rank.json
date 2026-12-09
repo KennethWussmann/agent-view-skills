@@ -1,0 +1,16 @@
+{
+  "title": "Order the options",
+  "questions": [
+    {
+      "id": "order",
+      "prompt": "Rank the options from most to least important.",
+      "type": "rank",
+      "options": [
+        { "value": "first", "label": "First option" },
+        { "value": "second", "label": "Second option" },
+        { "value": "third", "label": "Third option" },
+        { "value": "fourth", "label": "Fourth option" }
+      ]
+    }
+  ]
+}
