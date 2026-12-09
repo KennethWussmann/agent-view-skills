@@ -29,7 +29,7 @@ agent-view questionnaire post - --reply <id> --wait --timeout 300 <<'EOF2'
 EOF2
 ```
 
-## The questionnaire file
+### The questionnaire file
 
 Top-level keys (unknown keys are rejected):
 
@@ -47,7 +47,7 @@ Option keys: `value` (required, unique within the question, `other` is reserved)
 
 Enum values are case-insensitive. `default` is always a list of strings (`["3"]`, `["true"]`). `min` and `max` are a number or a string.
 
-### The ten types
+#### The ten types
 
 `required` and `allowNote` apply to every type (see the exceptions below); `id`, `label`, `prompt`, `body`, `when` and `whenMatch` apply to every type.
 
@@ -66,7 +66,7 @@ Enum values are case-insensitive. `default` is always a list of strings (`["3"]`
 
 Rules per type:
 
-- A property on a type that does not list it is rejected by the server with `<property> does not apply to question "<id>" of type <TYPE>`. A property counts as given when it is not its default, so `multiline: true`, `integer: true` and `allowOther: true` count, `false` does not.
+- A property on a type that does not list it is rejected by the server with `<property> does not apply to question "<id>" of type <TYPE>`. A property counts as given when it is not its default, so on a type that does not list them `multiline: true`, `integer: true` and `allowOther: true` count, `false` does not.
 - `text`: `minLength` and `maxLength` are integers from 0 to 10000, `minLength` at most `maxLength`; `multiline: true` needs the format `text`; `text` takes no `default`.
 - `number`: `min`, `max` and `step` are finite numbers, `min` at most `max`, `step` above 0; `integer: true` needs integer `min`, `max` and `step`; `control` `slider` needs both `min` and `max`; `unit` is a single line of at most 20 characters.
 - `boolean` accepts `required` and ignores it: the answer is always present, an unanswered one is stored as `false`.
@@ -74,7 +74,7 @@ Rules per type:
 - `default` of `single`, `multi` and `rank` must be option values; `number`, `date`, `time` and `datetime` take one value that passes the question's own answer rules (`["3"]` within `min` and `max` and on the `step`).
 - `min` and `max` are numbers for `multi` (non-negative integers) and `number`, strings for `date`, `time` and `datetime`; the other kind is rejected.
 
-### Branching
+#### Branching
 
 A question shows only when its `when` list holds. `when` is a list of conditions, each with `question` (the id of an earlier question, never the same or a later one) and one or more of:
 
@@ -90,12 +90,12 @@ A question shows only when its `when` list holds. `when` is a list of conditions
 { "id": "detail", "type": "text", "prompt": "Why?", "when": [ { "question": "choice", "is": ["other"] }, { "question": "extra", "is": ["true"] } ], "whenMatch": "any" }
 ```
 
-### Display
+#### Display
 
 - `pane` (default): a card on the message opens the form in the right pane.
 - `inline`: the form renders inside the message; at most 12 questions. `allowComment`, every `allowNote` and `text` `multiline` default to false instead of true; an explicit `true` still applies.
 
-### One-click shape
+#### One-click shape
 
 A questionnaire with exactly one question and that question of type `single` becomes one-click buttons. Prefer it for quick decisions and set `allowOther` to false so that only the options can be picked. For a confirm or abort, use a `button` question: pressing a button submits the whole form, only the pressed button is answered, and its `style` sets the look.
 
