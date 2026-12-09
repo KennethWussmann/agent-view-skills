@@ -1,0 +1,10 @@
+{
+  "title": "Status",
+  "blocks": [
+    { "type": "badge", "id": "state", "label": "Ready", "tone": "success" },
+    { "type": "fields", "id": "details", "items": [{ "label": "Item", "value": "Value" }, { "label": "Updated", "value": "Just now" }] },
+    { "type": "button", "id": "refresh", "label": "Refresh", "value": "refresh", "tone": "info" },
+    { "type": "button", "id": "pause", "label": "Pause", "value": "pause", "tone": "neutral" },
+    { "type": "button", "id": "stop", "label": "Stop", "value": "stop", "tone": "danger" }
+  ]
+}
