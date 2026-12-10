@@ -6,7 +6,8 @@
 | --- | --- |
 | [README.md](./README.md) | Overview, repository layout, skill format, Pi package, neutrality rule, validation, tests and CI, repository rules |
 | [01-agent-view-skill.md](./01-agent-view-skill.md) | The base skill `agent-view`: files, `SKILL.md`, references, templates, examples |
-| [02-scripts.md](./02-scripts.md) | `install.sh`, `doctor.sh`, `validate-skills.sh`, `check-templates.sh`, `test.sh` and the tests |
+| [02-scripts.md](./02-scripts.md) | `install.sh`, `doctor.sh`, `timer.sh`, `reminders.sh`, `validate-skills.sh`, `check-templates.sh`, `test.sh` and the tests |
+| [03-av-kitchen-brain-skill.md](./03-av-kitchen-brain-skill.md) | The attaching skill `av-kitchen-brain`: files, `SKILL.md`, workflow, timers and reminders without a scheduler, demo, templates |
 | [DEVIATIONS.md](./DEVIATIONS.md) | Deviations from these specs, recorded during implementation |
 
 ## Concept
@@ -20,10 +21,20 @@ graph TD
   S --> REF[references: one file per building block, setup, patterns, examples]
   S --> A[assets: widget and questionnaire templates]
   S --> SC[scripts: install.sh, doctor.sh]
+  K[skills/av-kitchen-brain: dinner planning, timers, reminders] -. attaches to .-> S
   O[later skills] -. attach to .-> S
 ```
 
-The base skill `agent-view` is knowledge only: what agent-view is, how to install and set it up, and how every building block works. Later skills own their use cases and attach to the base skill for the how.
+The base skill `agent-view` is knowledge only: what agent-view is, how to install and set it up, and how every building block works. Attaching skills own their use cases and attach to the base skill for the how.
+
+## Skills
+
+| Skill | Kind | Spec |
+| --- | --- | --- |
+| `agent-view` | base skill | [01-agent-view-skill.md](./01-agent-view-skill.md) |
+| `av-kitchen-brain` | attaching skill, role `kitchen` | [03-av-kitchen-brain-skill.md](./03-av-kitchen-brain-skill.md) |
+
+`README.md` of the repository lists every skill of this table in its skill list, with one line on what it covers.
 
 ## Glossary
 
