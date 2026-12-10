@@ -2,7 +2,6 @@
 
 agent-view has no scheduler. The server only expires clicks and statuses on its own, and canvas frontmatter such as `schedule: daily 17:00` is plain text it never acts on. This skill therefore runs timers and reminders in its own kitchen loop. Nothing fires while no agent session runs. Every channel-bound command here runs with `--channel <kitchen channel>` (last bullet of Rules in `SKILL.md`).
 
-
 Two scripts do the bookkeeping: `scripts/timer.sh` and `scripts/reminders.sh`. They render widgets, write canvases and report a state as one line of JSON. They never wait, reply, notify or answer clicks. The agent does that. Both accept `--now <time>` after the positional arguments, which tests use. A usage error exits 2, a failing `agent-view` call exits 1 and passes its stderr through. For the commands behind them see `references/widgets-and-buttons.md`, `references/canvases.md` and `references/notifications.md` of the `agent-view` skill.
 
 ## Timers
