@@ -1,0 +1,5 @@
+[
+  { "name": "plan", "usage": "[what is on hand]", "description": "Plan seven dinners from tonight, from a fridge or pantry photo or a list of what is on hand" },
+  { "name": "timer", "usage": "<label> <duration>", "description": "Start a cooking timer, for example pasta 9 min" },
+  { "name": "remind", "usage": "<when> <what>", "description": "Set a kitchen reminder, for example every day at 17:00 ask what tonight looks like" }
+]
