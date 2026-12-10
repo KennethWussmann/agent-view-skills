@@ -8,6 +8,7 @@ Agent Skills for agent-view, the chat that any agent harness drives through the 
 | Skill | What it covers |
 | --- | --- |
 | [agent-view](skills/agent-view/SKILL.md) | What agent-view is, installing and setting up the CLI, the working loop and every building block with commands, limits and patterns |
+| [av-kitchen-brain](skills/av-kitchen-brain/SKILL.md) | Plans dinners from a fridge photo with a week menu and shopping list canvas, a tonight widget, tasks, cooking timers and reminders, building on `agent-view` |
 
 ## Adding a skill
 
