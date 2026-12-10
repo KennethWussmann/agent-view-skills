@@ -1,0 +1,17 @@
+{
+  "title": "Tonight",
+  "questions": [
+    {
+      "id": "tonight",
+      "label": "Tonight",
+      "prompt": "What does tonight look like?",
+      "type": "single",
+      "allowOther": false,
+      "options": [
+        { "value": "cook", "label": "Cook the plan", "recommended": true },
+        { "value": "swap", "label": "Something else" },
+        { "value": "out", "label": "Eating out" }
+      ]
+    }
+  ]
+}

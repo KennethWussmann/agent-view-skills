@@ -1,0 +1,18 @@
+{
+  "title": "Tonight: Dish",
+  "blocks": [
+    { "type": "badge", "id": "state", "label": "Planned", "tone": "info" },
+    {
+      "type": "fields",
+      "id": "details",
+      "items": [
+        { "label": "Ingredients", "value": "Item 1, Item 2, Item 3" },
+        { "label": "Ready in", "value": "30 min" },
+        { "label": "People", "value": "2" }
+      ]
+    },
+    { "type": "button", "id": "cooking", "label": "Cooking", "value": "2026-12-10", "tone": "success" },
+    { "type": "button", "id": "skip", "label": "Skip", "value": "2026-12-10", "tone": "neutral" },
+    { "type": "button", "id": "swap", "label": "Swap", "value": "2026-12-10", "tone": "info" }
+  ]
+}
