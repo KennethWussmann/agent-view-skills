@@ -192,7 +192,7 @@ process.exit(ok ? 0 : 1);
 ' -- "$stubs/stdin.2" || fail "$case_name" "done widget is wrong"
 
 new_case tick-done
-make_get "Timer: Pasta" done Done SUCCESS "" > "$stubs/widget-get.out"
+make_get "Timer: Pasta" "done" Done SUCCESS "" > "$stubs/widget-get.out"
 run tick TM1 --now 2026-12-10T18:20:00Z
 expect_rc 0
 expect_calls '[widget][get][TM1]'

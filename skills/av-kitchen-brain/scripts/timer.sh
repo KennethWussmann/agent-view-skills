@@ -156,7 +156,6 @@ p1=""
 p2=""
 p3=""
 p4=""
-p5=""
 while [ $# -gt 0 ]; do
   if [ "$1" = "--now" ]; then
     [ $# -ge 2 ] || usage
@@ -200,7 +199,7 @@ case "$p1" in
   start)
     start=$(lib iso "$now")
     end=$(lib iso $((now + duration)))
-    widget=$(lib render running "$p3" "$start" "$end" "$now")
+    widget=$(lib render "running" "$p3" "$start" "$end" "$now")
     av_stdin "widget post" "$widget" widget post - --reply "$p2" --body "Timer: $p3"
     timer_id=$(printf '%s' "$av_out" | lib posted) || {
       echo "timer.sh: agent-view widget post failed with exit 0" >&2
@@ -225,15 +224,15 @@ case "$p1" in
     result=$state
     if [ "$state" = "running" ]; then
       if [ "$p1" = "tick" ] && [ "$(lib now "$end")" -gt "$now" ]; then
-        widget=$(lib render running "$label" "$start" "$end" "$now")
+        widget=$(lib render "running" "$label" "$start" "$end" "$now")
         av_stdin "widget set" "$widget" widget set "$p2" -
       else
         if [ "$p1" = "tick" ]; then
           result=finished
-          widget=$(lib render done "$label" "$start" "$end" "$now")
+          widget=$(lib render "done" "$label" "$start" "$end" "$now")
         else
           result=cancelled
-          widget=$(lib render cancelled "$label" "$start" "$end" "$now")
+          widget=$(lib render "cancelled" "$label" "$start" "$end" "$now")
         fi
         av_stdin "widget set" "$widget" widget set "$p2" -
         av pin pin "$p2" --remove

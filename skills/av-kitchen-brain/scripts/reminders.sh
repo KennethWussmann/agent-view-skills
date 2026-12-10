@@ -7,8 +7,6 @@ if ! command -v node >/dev/null 2>&1; then
 fi
 
 usage_line='reminders.sh [--channel <name>] add <name> <schedule> <action> <prompt> | tick [--now <time>]'
-NL='
-'
 
 usage() {
   printf 'reminders.sh: usage: %s\n' "$usage_line" >&2
