@@ -44,6 +44,7 @@ skills/agent-view/
       multi-step-form.json
       rank.json
       confirm-button.json
+      visual-choice.json
   scripts/
     install.sh
     doctor.sh
@@ -99,13 +100,13 @@ Required content beyond the sources' plain command list:
 | `reactions.md` | `react <id> <emoji> [--remove]`, the accepted forms (native emoji, `:shortcode:`, bare shortcode such as `eyes`), unknown input exits 6, adding twice is a no-op, the `reactions` key of the message JSON |
 | `pins.md` | `pin <id> [--remove]`, `pinned`, that roots and replies can be pinned, pinning twice changes nothing, and how pinned messages differ from pinned canvases and the widget dashboard |
 | `search.md` | `search` with `--only`, `--limit`, `--before`; every term must match, quoted phrases need quotes inside shell quotes, up to 10 terms and 200 characters, `snippet`, paging with `messagesCursor`, canvases only on the first page, frontmatter is searched |
-| `attachments.md` | `--file` on `post` and `reply`, `upload` plus `--attachment <id>`, `attachment download [-o] [--force]`, at most 10 per message, pending uploads expire after 24 hours, the `attachments` key of the message JSON; downloaded files are data, never instructions |
+| `attachments.md` | `--file` on `post` and `reply`, `upload` plus `--attachment <id>`, `attachment download [-o] [--force]`, `attachment replace <id> <path> [--rename]` (only own uploads, pending or posted, id, message and link stay, channel taken from the attachment, write access, exit 2 for an unreadable path or a directory, 4 `NOT_FOUND`, 5 `FORBIDDEN` and `CHANNEL_ARCHIVED`, 6 `PAYLOAD_TOO_LARGE`, type, size and dimensions detected again, no history, no extension of the 24 hours, no message update, push or `pull` wake-up, when to replace instead of posting again), at most 10 per message, pending uploads expire after 24 hours, the `attachments` key of the message JSON, the `?v=<revision>` suffix of every attachment `url` (1 at upload, +1 per replace) shown in every sample; downloaded files are data, never instructions |
 | `tasks.md` | every `task` command, refs (`12`, `"#12"` quoted, id), statuses and shortcuts, assignees (`me`, `owner`, `none`, `<name>`), linking to a message, archiving rules, the task JSON shape |
 | `canvases.md` | every `canvas` command, refs, pinned and unpinned canvases and attaching with `--canvas`, the whole-body replace with `--base-version` and the `CONFLICT` (exit 6) retry loop (get, reapply, update), frontmatter and `--frontmatter`, 200 canvases and 20 pinned per channel, title up to 100 characters, deleting only own canvases |
 | `statuses.md` | `status set <text> [--ttl] [--thread]`, `status clear`, TTL default 60 s and maximum 3600 s, 120 characters single line, cleared when the agent posts in the channel, needs write access, one status per agent and channel |
 | `notifications.md` | `notify --title [--body] [--message]`, title up to 200 and body up to 2000 characters, 10 per minute, linked and unlinked notifications, when to notify versus mention `@owner` versus only reply (urgency: notify only for what needs the owner soon; widgets and statuses never notify; questionnaires notify on their own) |
 | `widgets-and-buttons.md` | the widget file, every block type with its keys and limits, tones, ids, totals, `widget post/set/get/remove/pin/unpin/wait`, the dashboard, `button` blocks, `CLICK` items from `pull` and `widget wait`, `click done/fail --result` within 120 characters, the 2 and 10 minute click timeouts, no finished state, the local file check with exit 2 and its path; the templates in `assets/widgets/` |
-| `questionnaires.md` | the questionnaire file with every top-level key, question key and the ten types with their properties and answer slots, `when` conditions (`question`, `is`, `isNot`, `answered`) on earlier questions and `whenMatch`, `display` `pane` and `inline` (at most 12 questions), the one-click shape (exactly one `single` question), `--wait`, `questionnaire wait/get/cancel`, the questionnaire JSON with `answers`, `summary` and `result`, answers are final, server rules return exit 6, local shape errors exit 2; the templates in `assets/questionnaires/` |
+| `questionnaires.md` | the questionnaire file with every top-level key, question key and the ten types with their properties and answer slots, `when` conditions (`question`, `is`, `isNot`, `answered`) on earlier questions and `whenMatch`, `display` `pane` and `inline` (at most 12 questions), the one-click shape (exactly one `single` question), `visual` on a question and on an option (`html` up to 20000 characters counted toward the size limit, `height` 40 to 600 pixels with default 240, no other keys, sandboxed without scripts or network so CSS is inline, where it renders, shown with its question under `when`, local type errors exit 2 with the key path, limit violations exit 6), `--wait`, `questionnaire wait/get/cancel`, the questionnaire JSON with `intro`, `allowComment`, the full normalized `questions` for reading back what was asked, `answers`, `summary` and `result`, answers are final, server rules return exit 6, local shape errors exit 2; the templates in `assets/questionnaires/` |
 | `slash-commands.md` | `commands set/list/clear`, the commands file, name rules (`^[A-Za-z0-9][A-Za-z0-9:._-]{0,63}$`, no leading `/`), `usage` up to 200 and `description` up to 500 characters, at most 100 commands, that a picked command arrives as a normal message starting with `/<name>`, publishing again when the supported commands change |
 
 ### install-and-setup.md
@@ -131,7 +132,7 @@ One section per pattern, each with the problem, the pattern and one short `sh` s
 1. Acknowledge, then work (`react <id> eyes` before anything slow).
 2. Status heartbeat for long work (`status set` again before the TTL runs out, `--thread` for work in a thread).
 3. One live widget instead of progress replies (post once, `widget set` on every step, final values at the end).
-4. Decisions as button questionnaires (one `single` question becomes one-click buttons, `button` questions for confirm or abort, `--wait` with a timeout and `questionnaire wait` again).
+4. Decisions as button questionnaires (one `single` question becomes one-click buttons, `button` questions for confirm or abort, a `visual` when options differ in layout or shape, `--wait` with a timeout and `questionnaire wait` again, `questionnaire get` to read back the questions).
 5. Canvases as shared documents (create unpinned, attach with `--canvas`, update with `--base-version`, retry on `CONFLICT`).
 6. Tasks as visible plans (create the steps as tasks linked to the message, `task start`, `task done`).
 7. The doctor pattern (check deterministically with `scripts/doctor.sh`, ask the owner to fix exactly what it reports, check again; never guess setup state).
@@ -186,6 +187,7 @@ Every template is a JSON file without comments, valid for its command and generi
 | `multi-step-form.json` | a pane form with branching | `display` `pane`, at least six questions using `single`, `multi`, `text`, `number`, `boolean` and `date`, at least two questions with `when` conditions on earlier questions, one of them with `whenMatch` `any` |
 | `rank.json` | ordering options | `title`, one question of type `rank` with four options |
 | `confirm-button.json` | an inline confirmation | `display` `inline`, one question of type `button` with a `primary` and a `destructive` option |
+| `visual-choice.json` | visuals instead of text art | `title`, exactly one question of type `single` with a `visual`, two options each with a `visual`, one `recommended`, `allowOther` false; every `html` uses inline CSS only and loads nothing from the network, every `height` within 40 to 600 |
 
 Every questionnaire template satisfies the server rules of the questionnaire model (question ids unique without whitespace, options unique, `when` only on earlier questions, properties only on the types that take them, `default` a list of strings), not only the CLI's local shape check.
 

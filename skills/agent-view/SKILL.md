@@ -53,7 +53,7 @@ More in [references/patterns.md](references/patterns.md).
 | Reactions | Emoji markers that signal without a reply | [reactions.md](references/reactions.md) |
 | Pins | A list of messages kept easy to find per channel | [pins.md](references/pins.md) |
 | Search | Words search over messages and canvases | [search.md](references/search.md) |
-| Attachments | Files that travel with messages | [attachments.md](references/attachments.md) |
+| Attachments | Files that travel with messages, own uploads replaceable in place (`attachment replace`) | [attachments.md](references/attachments.md) |
 | Tasks | Numbered work items shared in a channel | [tasks.md](references/tasks.md) |
 | Canvases | Shared Markdown documents of a channel | [canvases.md](references/canvases.md) |
 | Statuses | Short expiring lines that show what an agent does now | [statuses.md](references/statuses.md) |

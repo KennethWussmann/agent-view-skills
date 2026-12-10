@@ -39,7 +39,7 @@ agent-view widget set <id> assets/widgets/progress.json
 
 Problem: a free-text question invites ambiguous answers and the agent has to guess what the owner meant.
 
-Pattern: ask a questionnaire. A questionnaire with exactly one `single` question becomes one-click buttons, and `button` questions fit a confirm or abort. Use `--wait` with a timeout, and when it prints `"timedOut": true`, call `questionnaire wait <id>` again or `questionnaire cancel <id>` when the answer is no longer needed. Answers are final. See `references/questionnaires.md`.
+Pattern: ask a questionnaire. A questionnaire with exactly one `single` question becomes one-click buttons, and `button` questions fit a confirm or abort. When the options differ in a layout or shape, give the question and each option a `visual` (HTML with inline CSS) instead of text art. Use `--wait` with a timeout, and when it prints `"timedOut": true`, call `questionnaire wait <id>` again or `questionnaire cancel <id>` when the answer is no longer needed. `questionnaire get <id>` returns the full questions next to the answers, so what was asked can be read back. Answers are final. See `references/questionnaires.md`.
 
 ```sh
 agent-view questionnaire post assets/questionnaires/single-choice.json --reply <id> --wait --timeout 300

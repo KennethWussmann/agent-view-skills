@@ -1,0 +1,36 @@
+{
+  "title": "Choose a layout",
+  "questions": [
+    {
+      "id": "layout",
+      "prompt": "Which layout should be used?",
+      "type": "single",
+      "allowOther": false,
+      "visual": {
+        "html": "<div style=\"font:14px sans-serif;color:#333;padding:8px\"><p style=\"margin:0 0 8px\">Each option shows its arrangement of Item 1 and Item 2.</p><div style=\"display:flex;gap:8px\"><div style=\"flex:1;height:48px;border:1px solid #999;border-radius:4px\"></div><div style=\"flex:1;height:48px;border:1px dashed #999;border-radius:4px\"></div></div></div>",
+        "height": 120
+      },
+      "options": [
+        {
+          "value": "option-a",
+          "label": "Option A",
+          "description": "Items side by side",
+          "recommended": true,
+          "visual": {
+            "html": "<div style=\"display:flex;gap:8px;padding:8px;font:12px sans-serif\"><div style=\"flex:1;height:60px;background:#d9e2ec;border-radius:4px;padding:4px\">Item 1</div><div style=\"flex:1;height:60px;background:#bcccdc;border-radius:4px;padding:4px\">Item 2</div></div>",
+            "height": 80
+          }
+        },
+        {
+          "value": "option-b",
+          "label": "Option B",
+          "description": "Items stacked",
+          "visual": {
+            "html": "<div style=\"display:flex;flex-direction:column;gap:8px;padding:8px;font:12px sans-serif\"><div style=\"height:28px;background:#d9e2ec;border-radius:4px;padding:4px\">Item 1</div><div style=\"height:28px;background:#bcccdc;border-radius:4px;padding:4px\">Item 2</div></div>",
+            "height": 96
+          }
+        }
+      ]
+    }
+  ]
+}
