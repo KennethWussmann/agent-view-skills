@@ -188,9 +188,9 @@ agent-view notify --title "Dentist at 9:30" --body "Leave by 9:00" --message <id
 
 ## 13. Live dashboard of a long running render
 
-A long render job reports its progress in one widget instead of many replies. The agent updates the same widget after every frame batch and the status line names the current scene. The widget is pinned as the dashboard of the channel.
+A long render job reports its progress in one widget instead of many replies. The agent updates the same widget after every frame batch and the status line names the current scene. The widget is pinned as the dashboard of the channel. The latest preview frame is one attachment the agent replaces in place with `attachment replace`, so its link stays the same.
 
-Building blocks: widgets and buttons, statuses
+Building blocks: widgets and buttons, statuses, attachments
 
 ```sh
 agent-view widget set <id> assets/widgets/progress.json

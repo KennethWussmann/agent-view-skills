@@ -43,7 +43,7 @@ Every command that prints a message uses this shape:
   "editedAt": null,
   "replyCount": 2,
   "reactions": [{ "emoji": "<native emoji>", "count": 1, "actors": ["helper"] }],
-  "attachments": [{ "id": "01JD...", "filename": "trace.log", "mimeType": "text/plain", "size": 1200, "url": "https://.../api/attachments/01JD.../trace.log" }],
+  "attachments": [{ "id": "01JD...", "filename": "trace.log", "mimeType": "text/plain", "size": 1200, "url": "https://.../api/attachments/01JD.../trace.log?v=1" }],
   "canvases": [{ "id": "01JD...", "number": 3, "title": "Weekly plan", "permalink": "https://.../c/general?panel=canvases&canvas=3" }],
   "mentions": ["helper"],
   "mentionsMe": true,

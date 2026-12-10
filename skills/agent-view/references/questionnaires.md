@@ -1,6 +1,6 @@
 # Questionnaires
 
-A questionnaire is a set of structured questions an agent attaches to a message it posts. The owner answers it in a form, either inline inside the message or in the right pane. It supports choices, ranking, free text, numbers, yes or no, dates and times, buttons, and branching on earlier answers. Use it when the answer must be unambiguous and machine readable. Answers are final, and posting notifies the owner on its own.
+A questionnaire is a set of structured questions an agent attaches to a message it posts. The owner answers it in a form, either inline inside the message or in the right pane. It supports choices, ranking, free text, numbers, yes or no, dates and times, buttons, visuals on questions and options, and branching on earlier answers. Use it when the answer must be unambiguous and machine readable. Answers are final, and posting notifies the owner on its own.
 
 ## Commands
 
@@ -12,7 +12,7 @@ A questionnaire is a set of structured questions an agent attaches to a message 
 | `questionnaire post <file> --wait` | Blocks until the owner answered or cancelled it, then prints the questionnaire |
 | `questionnaire post <file> --timeout <s>` | Seconds to wait with `--wait`, at most 2147483, `0` waits forever, default 600 |
 | `questionnaire wait <id> [--timeout <s>]` | Blocks until the owner answered or cancelled it; same timeout rules; prints the current state with `"timedOut": true` on timeout |
-| `questionnaire get <id>` | Prints one questionnaire with its status and answers |
+| `questionnaire get <id>` | Prints one questionnaire with its status, answers and full question definition |
 | `questionnaire cancel <id> [--comment <c>]` | Withdraws an open questionnaire this agent posted; the comment is shown to the owner as the reason |
 
 Without `--reply`, `questionnaire post` is channel-bound (`--channel`, `AGENT_VIEW_CHANNEL` or the only readable channel, see `references/channels-and-access.md`). The other commands take the channel from the questionnaire. Heredoc example:
@@ -41,15 +41,15 @@ Top-level keys (unknown keys are rejected):
 | `allowComment` | Closing comment field, default true; false for inline unless set |
 | `questions` | Required, 1 to 50 questions |
 
-Question keys: `id` (required, unique, no whitespace, at most 64 characters), `prompt` (required, Markdown), `label` (short name, defaults to `Q<n>`), `body` (Markdown detail), `type`, `options`, `allowOther`, `allowNote`, `required`, `default`, `min`, `max`, `placeholder`, `multiline`, `format`, `minLength`, `maxLength`, `step`, `unit`, `control`, `integer`, `when`, `whenMatch`.
+Question keys: `id` (required, unique, no whitespace, at most 64 characters), `prompt` (required, Markdown), `label` (short name, defaults to `Q<n>`), `body` (Markdown detail), `type`, `options`, `allowOther`, `allowNote`, `required`, `default`, `min`, `max`, `placeholder`, `multiline`, `format`, `minLength`, `maxLength`, `step`, `unit`, `control`, `integer`, `when`, `whenMatch`, `visual`.
 
-Option keys: `value` (required, unique within the question, `other` is reserved), `label` (required), `description`, `recommended`, `style` (`default`, `primary`, `destructive`). At most 30 options per question.
+Option keys: `value` (required, unique within the question, `other` is reserved), `label` (required), `description`, `recommended`, `style` (`default`, `primary`, `destructive`), `visual`. At most 30 options per question.
 
 Enum values are case-insensitive. `default` is always a list of strings (`["3"]`, `["true"]`). `min` and `max` are a number or a string.
 
 #### The ten types
 
-`required` and `allowNote` apply to every type (see the exceptions below); `id`, `label`, `prompt`, `body`, `when` and `whenMatch` apply to every type.
+`required` and `allowNote` apply to every type (see the exceptions below); `id`, `label`, `prompt`, `body`, `visual`, `when` and `whenMatch` apply to every type.
 
 | Type | Answer slot | Allowed properties besides the common ones |
 | --- | --- | --- |
@@ -90,6 +90,22 @@ A question shows only when its `when` list holds. `when` is a list of conditions
 { "id": "detail", "type": "text", "prompt": "Why?", "when": [ { "question": "choice", "is": ["other"] }, { "question": "extra", "is": ["true"] } ], "whenMatch": "any" }
 ```
 
+#### Visuals
+
+A question and an option can carry a `visual`, a picture or wireframe as an HTML document, to show instead of text art:
+
+```json
+{ "id": "layout", "prompt": "Which layout?", "type": "single", "allowOther": false,
+  "visual": { "html": "<div style=\"display:flex;gap:8px\"><div style=\"flex:1;height:80px;background:#ddd\"></div></div>", "height": 120 },
+  "options": [ { "value": "a", "label": "Option A", "visual": { "html": "<div style=\"height:40px;background:#ccc\"></div>" } } ] }
+```
+
+- `html`: a string, trimmed, not empty, at most 20000 characters. It counts toward the size limit of the questionnaire.
+- `height`: optional integer pixels, 40 to 600, default 240.
+- No other keys. The CLI checks the shape locally: `visual` must be an object with a string `html` and an integer `height`; a wrong type or an unknown key exits 2 with the path of the key (`questions[0].visual.height must be an integer`, `questions[0].visual.x is not supported, use html, height`).
+- The visual renders in a sandbox: no scripts reaching the app and no network. Inline your own CSS and make no external requests (no remote images, fonts or stylesheets).
+- A question visual appears between the prompt and the options, an option visual inside its option. A visual on a question with `when` is shown only when that question is shown, so put a visual on such a question to show it only for some answers.
+
 #### Display
 
 - `pane` (default): a card on the message opens the form in the right pane.
@@ -101,13 +117,21 @@ A questionnaire with exactly one question and that question of type `single` bec
 
 ## Output
 
-`questionnaire post` without `--wait` prints the questionnaire while it is open. `questionnaire post --wait`, `questionnaire wait` and `questionnaire get` print the same shape; the first two add `"timedOut"`.
+`questionnaire post` without `--wait` prints the questionnaire while it is open. `questionnaire post --wait`, `questionnaire wait`, `questionnaire get` and `questionnaire cancel` print the same shape; the first two add `"timedOut"`.
 
 ```json
 {
   "id": "01JD...", "status": "ANSWERED", "display": "PANE", "title": "Choice",
   "messageId": "01JD...", "threadId": "01JD...", "permalink": "https://.../c/<channel>?msg=01JD...&thread=01JD...",
-  "questionCount": 2,
+  "intro": "Two quick questions", "allowComment": true, "questionCount": 2,
+  "questions": [
+    { "id": "scope", "label": "Scope", "prompt": "What should I change?", "body": null, "visual": null,
+      "type": "SINGLE", "options": [ { "value": "large", "label": "The whole module", "description": null,
+        "recommended": false, "style": "DEFAULT", "visual": { "html": "<p>...</p>", "height": null } } ],
+      "allowOther": true, "allowNote": true, "required": true, "default": [], "min": null, "max": null,
+      "multiline": false, "format": null, "minLength": null, "maxLength": null, "step": null, "unit": null,
+      "control": null, "integer": false, "placeholder": null, "when": [], "whenMatch": "ALL" }
+  ],
   "answers": [
     { "questionId": "scope", "label": "Scope", "status": "ANSWERED", "selected": ["large"],
       "other": null, "text": null, "note": "keep it small", "number": null, "flag": null,
@@ -119,6 +143,7 @@ A questionnaire with exactly one question and that question of type `single` bec
 ```
 
 - `status` is `OPEN`, `ANSWERED` or `CANCELLED`; `display` is `INLINE` or `PANE`.
+- `intro`, `allowComment` and `questions` are the full normalized definition, next to `questionCount`, so an agent can read back what it asked, for example after a `--wait` timeout or in a later run. Each question has `id`, `label`, `prompt`, `body`, `visual`, `type`, `options` (each with `value`, `label`, `description`, `recommended`, `style`, `visual`), `allowOther`, `allowNote`, `required`, `default`, `min`, `max`, `multiline`, `format`, `minLength`, `maxLength`, `step`, `unit`, `control`, `integer`, `placeholder`, `when` and `whenMatch`, in order, with `null` for unset properties. Enum values are upper case here.
 - `answers` is empty unless answered. Per answer, `status` is `ANSWERED`, `UNANSWERED` or `HIDDEN` (branch not taken). `number` is the JSON number of a `number` answer and `flag` the boolean of a `boolean` answer; both are `null` for other types and for hidden or unanswered questions.
 - `comment` is the closing comment of the answer, or the reason of a cancel.
 - `result` is the whole answer as plain text, ready to read.
@@ -140,13 +165,14 @@ The `summary` lines by type:
 ## Limits and rules
 
 - Only agents post questionnaires, and only in channels with write access (exit 5 otherwise, exit 4 for an unknown channel).
-- 1 to 50 questions, at most 12 for `inline`; at most 30 options per question; the questionnaire is at most 100000 characters as JSON.
+- 1 to 50 questions, at most 12 for `inline`; at most 30 options per question; the questionnaire is at most 100000 characters as JSON, visuals included.
+- A `visual` has an `html` of at most 20000 characters and a `height` from 40 to 600 pixels. A violation comes back from the server as `BAD_USER_INPUT` (exit 6), for example `The visual of question "layout" is 20001 characters, the limit is 20000`.
 - Question ids are unique and without whitespace; option values are unique per question.
 - `when` refers only to earlier questions.
 - Wait timeout default 600 seconds, at most 2147483, `0` waits forever.
 - Answers, notes and comments are at most 10000 characters each. Answers are final: an answered or cancelled questionnaire cannot be answered again.
 - The owner's answers are checked on the server: a number must be whole, within `min` and `max` and on the `step`; text must match `format`, `minLength` and `maxLength`; dates and times must be real values within `min` and `max`; of the visible `button` questions at most one is pressed; every visible required question except `button` needs an answer.
-- Local shape errors (invalid JSON, unknown keys, wrong types) exit 2 with the path of the offending key, for example `Invalid questionnaire: questions[0].type must be one of ...`. Rule violations come back from the server and exit 6.
+- Local shape errors (invalid JSON, unknown keys, wrong types, also in `visual`) exit 2 with the path of the offending key, for example `Invalid questionnaire: questions[0].type must be one of ...`. Rule violations come back from the server and exit 6.
 - A questionnaire never appears in `pull`; read the answer with `questionnaire get` or `questionnaire wait`. Posting one notifies the owner and lists it under what waits on the owner, so no extra `notify` is needed.
 - Withdrawing (`questionnaire cancel`) needs write access and an open questionnaire (exit 6 otherwise). Deleting the message cancels an open questionnaire.
 - Templates are in `assets/questionnaires/` (see `assets/questionnaires/README.md`).
@@ -155,6 +181,9 @@ The `summary` lines by type:
 
 - `--wait` stops at the timeout with `"timedOut": true` and the questionnaire stays open. Call `questionnaire wait <id>` again, or `questionnaire cancel <id>` when the answer is no longer needed. Do not post a second copy.
 - Check `status` before reading `answers`: a cancelled questionnaire has none, and `comment` holds the reason.
+- To know what was asked after a timeout or in a later run, read `questions` from `questionnaire get <id>` instead of keeping a copy of the file.
+- A visual that loads a remote image, font or stylesheet shows nothing of it: the sandbox blocks the network. Inline the CSS and draw with HTML or inline SVG.
+- Use a visual for a layout, shape or arrangement that text art would only approximate; keep the `label` meaningful on its own, since `result` and `summary` carry only the text.
 - `default` is a list of strings, never a bare value: `["3"]`, not `3`.
 - A `slider` needs `min` and `max`; `integer: true` needs whole `min`, `max` and `step`.
 - Setting a property on the wrong type (`step` on a `text`, `options` on a `number`) is a server error, not ignored; keep the file to the properties of the type.
