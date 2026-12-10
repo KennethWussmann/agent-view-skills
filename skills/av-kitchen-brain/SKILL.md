@@ -46,6 +46,7 @@ Nothing fires while no agent session runs. What came due meanwhile is handled at
 - Notify only when a timer ends or a `notify` reminder fires. Everything else is a reply, a widget or a status.
 - Nothing fires while no agent session runs. Say so when the owner sets a timer or a reminder, and never promise more.
 - Never name, detect or assume what started the session. The skill works the same in a long session and in a single tick started from outside.
+- Every channel-bound command runs with `--channel <kitchen channel>` (`references/channels-and-access.md` of the `agent-view` skill); commands that take the channel from a message, click, canvas id or `--reply` need none.
 
 ## References
 

@@ -1,6 +1,7 @@
 # Timers and reminders
 
-agent-view has no scheduler. The server only expires clicks and statuses on its own, and canvas frontmatter such as `schedule: daily 17:00` is plain text it never acts on. This skill therefore runs timers and reminders in its own kitchen loop. Nothing fires while no agent session runs.
+agent-view has no scheduler. The server only expires clicks and statuses on its own, and canvas frontmatter such as `schedule: daily 17:00` is plain text it never acts on. This skill therefore runs timers and reminders in its own kitchen loop. Nothing fires while no agent session runs. Every channel-bound command here runs with `--channel <kitchen channel>` (last bullet of Rules in `SKILL.md`).
+
 
 Two scripts do the bookkeeping: `scripts/timer.sh` and `scripts/reminders.sh`. They render widgets, write canvases and report a state as one line of JSON. They never wait, reply, notify or answer clicks. The agent does that. Both accept `--now <time>` after the positional arguments, which tests use. A usage error exits 2, a failing `agent-view` call exits 1 and passes its stderr through. For the commands behind them see `references/widgets-and-buttons.md`, `references/canvases.md` and `references/notifications.md` of the `agent-view` skill.
 
@@ -79,14 +80,14 @@ A reminder is a canvas of the kitchen channel titled `Reminder: <name>`.
    - `questionnaire`: post `assets/questionnaires/tonight-check.json` in the kitchen channel with the question prompt replaced by the entry's `prompt`, without `--wait`:
 
      ```sh
-     agent-view questionnaire post - --body "<title>"
+     agent-view questionnaire post - --body "<title>" --channel <kitchen channel>
      ```
 
      The kitchen loop reads it with `questionnaire get <id>`. Three answers: `cook` replies with tonight's dish in its thread, `swap` acts as the Swap button of the tonight widget, `out` acts as the Skip button.
    - `notify`:
 
      ```sh
-     agent-view post "@owner <prompt>"
+     agent-view post "@owner <prompt>" --channel <kitchen channel>
      agent-view notify --title "<name>" --body "<prompt>" --message <post id>
      ```
 
@@ -128,8 +129,8 @@ Late rules:
 
 A new session resumes from the channel alone, with no state on the agent machine:
 
-1. `pinned`: the agent's own messages whose body starts with `Timer: ` are the running timers. Each gets a `sh scripts/timer.sh tick <messageId>` at once.
-2. `canvas list`: the newest canvas titled `Week menu ` is the current plan. `canvas get <ref> --frontmatter` gives `tonight` (the tonight widget) and `shopping` (the shopping list number).
+1. `pinned --channel <kitchen channel>`: the agent's own messages whose body starts with `Timer: ` are the running timers. Each gets a `sh scripts/timer.sh tick <messageId>` at once.
+2. `canvas list --channel <kitchen channel>`: the newest canvas titled `Week menu ` is the current plan. `canvas get <ref> --frontmatter --channel <kitchen channel>` gives `tonight` (the tonight widget) and `shopping` (the shopping list number).
 3. `sh scripts/reminders.sh --channel <kitchen channel> tick` once before the first `pull`.
 
 A questionnaire that was open when the earlier session stopped is not found again. When it is answered later, the owner posts the photo again.

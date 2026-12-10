@@ -68,7 +68,7 @@ Body sections, in this order, fewer than 200 lines in total:
 3. `## Channels`, exactly as below. The doctor check is a code span, not a link.
 4. `## Workflow`: the seven steps as a numbered list, one or two lines each: 1. Photo in, 2. Questionnaire, 3. Canvases, 4. Tonight widget, 5. Tasks, 6. Timers, 7. Reminders. Steps 1 to 5 point to `references/workflow.md`, steps 6 and 7 to `references/timers-and-reminders.md`.
 5. `## Kitchen loop`: the loop of Kitchen loop below in at most ten lines, then the two sentences "Nothing fires while no agent session runs. What came due meanwhile is handled at the next tick, by the late rules of `references/timers-and-reminders.md`."
-6. `## Rules`: the six bullets of Rules below.
+6. `## Rules`: the seven bullets of Rules below.
 7. `## References`: a table `File | Read when` with a Markdown link to each of the three reference files.
 8. `## Assets and scripts`: a table `File | Purpose` with a Markdown link to `assets/questionnaires/mood.json`, `assets/questionnaires/tonight-check.json`, `assets/widgets/tonight.json`, `assets/widgets/timer.json`, `assets/commands.json`, `scripts/timer.sh` and `scripts/reminders.sh`.
 
@@ -90,7 +90,7 @@ A photo of the fridge or pantry in the kitchen channel becomes seven dinners fro
 Ask the owner which channel is the kitchen channel, for example the channel where recipes are shared. Check it with `scripts/doctor.sh --require <channel>:write` of the `agent-view` skill and ask the owner to fix every reported problem. Start only when the check reports `ok` true.
 ```
 
-Rules, the six bullets of section 6:
+Rules, the seven bullets of section 6:
 
 - Every write to an existing canvas passes `--base-version`, retries after a fresh `canvas get` on `CONFLICT` and keeps the owner's checked items and edits.
 - Answer every click with `click done` or `click fail`, and withdraw questionnaires that are no longer needed with `questionnaire cancel --comment`.
@@ -98,6 +98,7 @@ Rules, the six bullets of section 6:
 - Notify only when a timer ends or a `notify` reminder fires. Everything else is a reply, a widget or a status.
 - Nothing fires while no agent session runs. Say so when the owner sets a timer or a reminder, and never promise more.
 - Never name, detect or assume what started the session. The skill works the same in a long session and in a single tick started from outside.
+- Every channel-bound command runs with `--channel <kitchen channel>` (`references/channels-and-access.md` of the `agent-view` skill); commands that take the channel from a message, click, canvas id or `--reply` need none.
 
 ## Workflow
 
@@ -234,8 +235,8 @@ What the script does: create the reminder canvas, compute `next`, decide due, sk
 3. `reply <id> "Reminder set: <name>, next at <next>. It fires only while an agent session runs." --canvas <number>`.
 4. The owner edits `enabled`, `schedule` and `next` in the canvas and deletes the canvas to delete the reminder.
 5. Every tick runs `sh scripts/reminders.sh --channel <kitchen channel> tick` and fires each `due` entry:
-   - `questionnaire`: `questionnaire post - --body "<title>"` in the kitchen channel with `assets/questionnaires/tonight-check.json`, the question prompt replaced by the entry's `prompt`, without `--wait`. The kitchen loop reads it with `questionnaire get`: `cook` replies with tonight's dish in its thread, `swap` acts as the Swap button, `out` acts as the Skip button.
-   - `notify`: `post "@owner <prompt>"`, then `notify --title "<name>" --body "<prompt>" --message <post id>`.
+   - `questionnaire`: `questionnaire post - --body "<title>" --channel <kitchen channel>` with `assets/questionnaires/tonight-check.json`, the question prompt replaced by the entry's `prompt`, without `--wait`. The kitchen loop reads it with `questionnaire get`: `cook` replies with tonight's dish in its thread, `swap` acts as the Swap button, `out` acts as the Skip button.
+   - `notify`: `post "@owner <prompt>" --channel <kitchen channel>`, then `notify --title "<name>" --body "<prompt>" --message <post id>`.
 6. `skipped` entries are listed in one message `Missed while no session ran: <name> (<scheduled>), <name> (<scheduled>).` and not fired.
 7. `errors` entries are posted as one message `Could not read reminder <title>: <problem>.` per entry, once per session and canvas.
 
