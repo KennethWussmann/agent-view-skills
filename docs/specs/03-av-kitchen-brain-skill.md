@@ -43,7 +43,7 @@ No other files. The scripts are specified in 02 (Kitchen skill scripts), their t
 | kitchen channel | The channel the owner chose for the role `kitchen` |
 | week menu | The canvas with seven dinners starting tonight |
 | shopping list | The canvas with the checklist of what to buy for the week menu |
-| tonight widget | The widget with tonight's dinner and the buttons Cooking, Skip and Swap, pinned as the agent's dashboard |
+| tonight widget | The widget with tonight's dinner and the buttons Cooking, Skip and Swap, pinned to the dashboard of the kitchen channel |
 | timer | A widget on an own reply whose body is `Timer: <label>`, counting down, pinned while it runs (02, timer.sh) |
 | reminder | A canvas titled `Reminder: <name>` whose frontmatter holds `schedule`, `enabled`, `next`, `action` and `prompt` (02, reminders.sh) |
 | tick | One pass over running timers, reminders, open questionnaires, the shopping list and the prep tasks |
@@ -172,8 +172,9 @@ Every write to either canvas reads it first and writes with `canvas update <ref>
 
 ### 4. Tonight widget
 
-1. `widget post - --reply <id> --body "Tonight"` with `assets/widgets/tonight.json` filled in: title `Tonight: <dish>`, the fields Ingredients, Ready in and People, every button `value` tonight's date `YYYY-MM-DD`.
-2. `widget pin <messageId>`: the tonight widget is the agent's dashboard of the kitchen channel.
+1. `widget post - --reply <id>` with `assets/widgets/tonight.json` filled in: title `Tonight: <dish>`, the fields Ingredients, Ready in and People, every button `value` tonight's date `YYYY-MM-DD`.
+2. `widget pin <messageId>`: the tonight widget is pinned to the dashboard of the kitchen channel.
+3. A new pin never replaces an earlier one (any number of widgets per agent and channel). When an earlier week menu exists (the newest one found in step 1), `widget unpin <earlier tonight messageId>` with the `tonight` value of its frontmatter (`canvas get <ref> --frontmatter`), so only the current tonight widget stays on the dashboard; `{"unpinned": null}` means it was no longer pinned.
 
 Clicks arrive as `CLICK` items through `pull`. `widget wait <messageId> --timeout <s>` is used only when no timer runs, no questionnaire is open and no reminder is due within the wait (`<s>` the kitchen loop timeout). Each click is answered:
 
@@ -287,7 +288,7 @@ The eleven steps:
 | 0:00 | posts a fridge photo | `What can I cook this week?` | reacts with eyes, sets the status, lists what it sees |
 | 0:15 | answers the mood form: Quick, 30 min, 2 people, spinach | - | reads the answers |
 | 0:35 | - | - | searches earlier week menus, creates the week menu and the shopping list, replies with both attached |
-| 0:45 | - | - | posts the tonight widget, pins it as dashboard, creates the shopping task |
+| 0:45 | - | - | posts the tonight widget, pins it to the dashboard and unpins an earlier one, creates the shopping task |
 | 1:00 | sets a reminder one minute ahead | `at <HH:MM> ask me what tonight looks like` | creates `Reminder: Tonight check` and replies with the canvas |
 | 1:10 | presses Swap | - | re-plans tonight, updates both canvases and the widget, answers `Swapped to <dish>` |
 | 1:20 | checks two items in the shopping list | - | sees the new version, starts the shopping task |

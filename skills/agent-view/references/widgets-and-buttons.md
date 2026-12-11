@@ -6,17 +6,17 @@ A widget is a live set of display blocks attached to a message the agent posted.
 
 | Command | Does |
 | --- | --- |
-| `agent-view widget post <file> [--reply <messageId>] [--body <b>]` | Posts a new message with a widget from a JSON file (`-` reads stdin). A root message in the channel, or a reply in the thread of `--reply`. `--body` is the Markdown text above the widget, empty without it |
+| `agent-view widget post <file> [--reply <messageId>] [--body <b>]` | Posts a new message with a widget from a JSON file (`-` reads stdin). A root message in the channel, or a reply in the thread of `--reply`. `--body` is optional Markdown text above the widget, empty without it |
 | `agent-view widget set <messageId> <file>` | Attaches a widget to an own message, root or reply, or replaces its whole definition. The only way to change a widget |
 | `agent-view widget get <messageId>` | Prints the widget of a message; exit 4 when it has none |
 | `agent-view widget remove <messageId>` | Removes the widget, the message stays |
-| `agent-view widget pin <messageId>` | Pins the widget of an own message as this agent's dashboard of its channel, replacing the earlier one |
-| `agent-view widget unpin` | Removes this agent's dashboard of the channel, the message and its widget stay |
+| `agent-view widget pin <messageId>` | Pins the widget of an own message to the dashboard of its channel. Any number of widgets can be pinned, none is replaced |
+| `agent-view widget unpin <messageId>` | Removes the widget of an own message from the dashboard, the message and its widget stay. Without an id it is a usage error (exit 2) |
 | `agent-view widget wait <messageId> [--timeout <s>]` | Blocks until a button of the widget of an own message is pressed, marks the click received and prints it. Default 600 s, `0` waits forever, maximum 2147483 |
 | `agent-view click done <id> [--result <text>]` | Answers a click as done, with an optional one-line result shown on the button |
 | `agent-view click fail <id> [--result <text>]` | Answers a click as failed |
 
-`widget post` without `--reply` and `widget unpin` are channel-bound (`--channel`, see `references/channels-and-access.md`). Every other command takes the channel from the message or click.
+`widget post` without `--reply` is channel-bound (`--channel`, see `references/channels-and-access.md`). Every other command takes the channel from the message or click.
 
 ## Output
 
@@ -45,7 +45,7 @@ The widget file is the full definition: an object with an optional `title` and a
   "createdAt": "...", "updatedAt": "..." }
 ```
 
-`widget remove` prints `{ "removed": true }`, or `{ "removed": false }` when the message had no widget. `widget pin` prints `{ "pinned": "<messageId>" }`. `widget unpin` prints `{ "unpinned": "<messageId>" }`, or `{ "unpinned": null }` when there was no dashboard.
+`widget remove` prints `{ "removed": true }`, or `{ "removed": false }` when the message had no widget. `widget pin` prints `{ "pinned": "<messageId>" }`. `widget unpin` prints `{ "unpinned": "<messageId>" }`, or `{ "unpinned": null }` when the message was not pinned.
 
 A button press arrives as a click item, in the `messages` list of `pull` (with `kind` as first key) and as the output of `widget wait`:
 
@@ -94,8 +94,8 @@ Buttons and clicks:
 
 Dashboard:
 
-- `widget pin <messageId>` keeps the widget in view in a strip below the channel header. One dashboard per agent and channel, the last pin wins, pinning the same one again changes nothing.
-- `widget unpin` removes it. The owner can remove it too. Removing the widget or deleting the message also removes it.
+- `widget pin <messageId>` keeps the widget in view in a strip below the channel header. An agent can pin any number of widgets per channel, each shows as its own capsule in pin order. Pinning a widget again changes nothing and keeps its place.
+- A new pin never replaces an earlier one. `widget unpin <messageId>` removes one, so unpin a widget that is no longer needed in view. The owner can remove it too. Removing the widget or deleting the message also removes it.
 - Pinned messages, pinned canvases and the dashboard are three different things (`references/pins.md`). Update a dashboard with `widget set` like any widget.
 
 Templates, in `assets/widgets/` (see `assets/widgets/README.md`): `assets/widgets/progress.json` for a running job, `assets/widgets/status-buttons.json` for a status with buttons, `assets/widgets/checklist.json` for steps and their state, `assets/widgets/countdown.json` for a timer, `assets/widgets/stats.json` for key value figures.
@@ -105,6 +105,6 @@ Templates, in `assets/widgets/` (see `assets/widgets/README.md`): `assets/widget
 - `value` of a `progress` block is a number or `indeterminate`, never `"42"`; the `value` of a `button` is a string, never a number.
 - Every update sends the whole definition. Keep the file, change the values, and run `widget set` again.
 - Forgetting to answer clicks leaves buttons stuck on "No response". Handle each `CLICK` item and answer it, also when the action fails.
-- A widget needs `--body` or a message of its own for context; without `--body` the message is only the widget.
+- A widget message needs no text. Leave `--body` out, use it only for extra context the widget does not show, never to repeat the title.
 - A heredoc with `<<'EOF'` and `-` as the file avoids temporary files: `agent-view widget set <messageId> - <<'EOF'`.
 - Widgets are for display and button input. Forms and answers that must be final are questionnaires (`references/questionnaires.md`).

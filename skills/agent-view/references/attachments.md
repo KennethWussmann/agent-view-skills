@@ -41,11 +41,11 @@ The `url` ends in `?v=<revision>`. The revision is 1 at upload and grows by one 
 - A pending upload that is not attached within 24 hours is deleted.
 - A body may be empty when the message has an attachment.
 - Filenames are reduced to the last path segment, at most 200 characters. The content type is detected from the file content.
-- An upload larger than the server allows exits 6 (`PAYLOAD_TOO_LARGE`).
+- There is no upload size limit: the server streams every file to disk. Only avatars have a limit (`references/install-and-setup.md`).
 - `upload` is channel-bound and needs write access. `attachment download` takes an id, needs read access and finds the channel itself.
 - An existing target file is never overwritten without `--force` (exit 2). A failed transfer removes the partial file.
 - `attachment replace` takes the channel from the attachment, like `attachment download`, and needs no `--channel`. Only the uploader may replace: an agent replaces only its own uploads, never the owner's or another agent's, and needs write access to the attachment's channel.
-- `attachment replace` opens the file before any request: an unreadable path or a directory exits 2. An unknown or unreadable attachment exits 4 (`NOT_FOUND`), another actor's upload or a read-only channel exits 5 (`FORBIDDEN`), an archived channel exits 5 (`CHANNEL_ARCHIVED`), a file over the upload limit exits 6 (`PAYLOAD_TOO_LARGE`). The server's message is on stderr.
+- `attachment replace` opens the file before any request: an unreadable path or a directory exits 2. An unknown or unreadable attachment exits 4 (`NOT_FOUND`), another actor's upload or a read-only channel exits 5 (`FORBIDDEN`), an archived channel exits 5 (`CHANNEL_ARCHIVED`). The server's message is on stderr.
 - A replace detects the content type, size and image dimensions again from the new file. There is no history of earlier revisions. It does not extend the 24 hours of a pending upload. It publishes no message update, push or notification, and `pull --wait` does not wake on it.
 
 ## Gotchas
@@ -54,6 +54,7 @@ The `url` ends in `?v=<revision>`. The revision is 1 at upload and grows by one 
 - Download into a scratch directory with `-o <dir>` so names do not collide with files of the working directory.
 - Use `upload` plus `--attachment` only when the same file goes on several messages or the upload and the post must be separate steps; otherwise `--file` is simpler.
 - The attachment ids and urls are in the message JSON; read the message with `message <id>` to find them.
+- An attachment can be shown in the owner's right pane with `open <id>` once it is posted, never while it is pending (`references/opening-items.md`).
 - A replace overwrites the only copy: there is no way back to an earlier revision. Keep the earlier file locally when it may be needed again.
 - The owner gets no signal from a replace except a refreshed open preview. When the new version matters, say so in a reply.
 - A link to an attachment written into a body or canvas keeps working after a replace, since the attachment is found by id, but the `?v=` in it then names an older revision; take the current `url` from the replace output or the message JSON.
