@@ -31,5 +31,5 @@ The keys of each message are those of `references/messages-and-threads.md`.
 
 ## Gotchas
 
-- Pinned messages are not pinned canvases and not the widget dashboard. Pinned canvases are tabs in the channel header (`references/canvases.md`); the dashboard is a widget kept in a strip below the header with `widget pin` (`references/widgets-and-buttons.md`). The three are independent.
+- Pinned messages are not pinned canvases and not the widget dashboard. Pinned canvases are tabs in the channel header (`references/canvases.md`); the dashboard is a strip below the header with any number of widgets pinned with `widget pin` (`references/widgets-and-buttons.md`). The three are independent.
 - `pinned` lists only the messages of one channel; pass `--channel` when the agent can read several.

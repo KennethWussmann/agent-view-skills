@@ -10,3 +10,12 @@ Task: #4 T1
 - Spec section: `docs/specs/03-av-kitchen-brain-skill.md`, all sections.
 - Reason: the skill cannot be scaffolded without the frontmatter, the `SKILL.md` sections and the slash commands of 03, and the validator fails on the dead index link.
 - Updated spec text: 03 was written in full from the issue of #4, its decisions and the Kitchen skill scripts section of `02-scripts.md`, with nothing added beyond them except the exact wording of texts, templates and the demo timing. It should be confirmed by the owner.
+
+## Timer widgets keep `--body "Timer: <label>"`
+
+Task: T1, agent-view `open`, widget pins and annotations
+
+- Change: agent-view's instructions now say a widget message needs no text and `--body` is never a repeat of the widget title. The tonight widget dropped its `--body "Tonight"`. The timer widget of `timer.sh` keeps `--body "Timer: <label>"`, which repeats its title `Timer: <label>`.
+- Spec section: `02-scripts.md` timer.sh `start`, `03-av-kitchen-brain-skill.md` Timers and Resuming.
+- Reason: the body is how the skill finds its running timers among the pinned messages (`pinned` lists messages, not widgets) and how it resumes them in a new session. Dropping it needs another way to find timers, which is a design change beyond aligning the wording.
+- Updated spec text: none, 02 and 03 stay as they are for timers.

@@ -107,8 +107,9 @@ agent-view canvas update <ref> --body - --base-version <version> --channel <kitc
 
 ## 4. Tonight widget
 
-1. `widget post - --reply <id> --body "Tonight"` with `assets/widgets/tonight.json` filled in: title `Tonight: <dish>`, the fields Ingredients, Ready in and People, and every button `value` tonight's date `YYYY-MM-DD`.
-2. `widget pin <messageId>`: the tonight widget is the agent's dashboard of the kitchen channel.
+1. `widget post - --reply <id>` with `assets/widgets/tonight.json` filled in: title `Tonight: <dish>`, the fields Ingredients, Ready in and People, and every button `value` tonight's date `YYYY-MM-DD`.
+2. `widget pin <messageId>`: the tonight widget is pinned to the dashboard of the kitchen channel.
+3. A new pin never replaces an earlier one. When an earlier week menu exists (the newest one found in step 1), `widget unpin <earlier tonight messageId>` with the `tonight` value of its frontmatter (`canvas get <ref> --frontmatter`), so only the current tonight widget stays on the dashboard. `{"unpinned": null}` means it was no longer pinned.
 
 Clicks arrive as `CLICK` items through `pull`. `widget wait <messageId> --timeout <s>` is used only when no timer runs, no questionnaire is open and no reminder is due within the wait (`<s>` is the kitchen loop timeout). Each click is answered:
 
@@ -123,8 +124,9 @@ A press whose `value` is not the date the widget shows now is outdated: `click f
 On the first tick of a new day the tonight widget shows that day's dinner with badge `Planned` (`info`) and the three buttons with the new date. When all seven days are past, the widget shows badge `Week done` (`success`) without buttons, and the agent offers a new plan in a reply.
 
 ```sh
-agent-view widget post - --reply <id> --body "Tonight" < .cache/tonight.json
+agent-view widget post - --reply <id> < .cache/tonight.json
 agent-view widget pin <messageId>
+agent-view widget unpin <earlier tonight messageId>
 agent-view widget wait <messageId> --timeout <s>
 agent-view widget set <messageId> .cache/tonight.json
 agent-view click done <clickId> --result "Swapped to <dish>"
