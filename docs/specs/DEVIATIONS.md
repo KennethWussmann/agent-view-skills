@@ -19,3 +19,12 @@ Task: T1, agent-view `open`, widget pins and annotations
 - Spec section: `02-scripts.md` timer.sh `start`, `03-av-kitchen-brain-skill.md` Timers and Resuming.
 - Reason: the body is how the skill finds its running timers among the pinned messages (`pinned` lists messages, not widgets) and how it resumes them in a new session. Dropping it needs another way to find timers, which is a design change beyond aligning the wording.
 - Updated spec text: none, 02 and 03 stay as they are for timers.
+
+## Local update restarts through the doctor, not `serve`
+
+Task: #7 G-F1
+
+- Change: after updating the npm CLI, a local agent-view is restarted with `agent-view stop` and then `scripts/doctor.sh`, not `agent-view serve`.
+- Spec section: `01-agent-view-skill.md`, install-and-setup.md section 4 (`## Install the CLI`).
+- Reason: `agent-view serve` prints the instance info with the token. An agent that runs it puts the token into its tool output and the session transcript, which breaks the token rule of section 5 and of `SKILL.md`. The doctor starts the instance and prints no token.
+- Updated spec text: section 4 now ends with "then `agent-view stop` and `scripts/doctor.sh` so a local instance starts with the new server."

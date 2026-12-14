@@ -116,7 +116,7 @@ The base skill never says what agent-view should be used for. It describes capab
 
 ## Tests and CI
 
-`scripts/test.sh` runs every `tests/*.test.sh`. The tests are POSIX `sh`, deterministic and need no network: they put stub commands (`agent-view`, `curl`, `wget`) first on `PATH`.
+`scripts/test.sh` runs every `tests/*.test.sh`. The tests are POSIX `sh`, deterministic and need no network: they put stub commands (`agent-view`, `curl`, `wget`, `npm`) first on `PATH`, so no test installs anything or starts a server.
 
 `.github/workflows/ci.yml`, workflow name `CI`:
 

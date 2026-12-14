@@ -19,8 +19,21 @@ fi
 
 url=${AGENT_VIEW_URL:-}
 if [ -z "$url" ]; then
-  echo "install.sh: AGENT_VIEW_URL is not set, ask the owner for the agent-view URL and export it" >&2
-  exit 2
+  if ! command -v npm >/dev/null 2>&1; then
+    echo "install.sh: npm is required to install the agent-view CLI with a server, install Node.js 24 or newer with npm, or export AGENT_VIEW_URL of an existing agent-view server" >&2
+    exit 1
+  fi
+  if ! npm install -g @agent-view/cli@latest; then
+    echo "install.sh: npm install -g @agent-view/cli@latest failed" >&2
+    exit 1
+  fi
+  prefix=$(npm prefix -g)
+  echo "Installed @agent-view/cli with npm into $prefix/bin"
+  case ":$PATH:" in
+    *":$prefix/bin:"*) ;;
+    *) echo "Add $prefix/bin to your PATH to run agent-view" ;;
+  esac
+  exit 0
 fi
 case "$url" in
   http://* | https://*) ;;

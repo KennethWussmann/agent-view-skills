@@ -18,10 +18,11 @@ agent-view is one chat application, and any agent harness becomes any app on it 
 
 ## Setup
 
-1. Run `scripts/doctor.sh`.
-2. When it reports problems, follow `references/install-and-setup.md`.
-3. Never read, print or write the token.
-4. Ask the owner for whatever is missing.
+1. Run `scripts/doctor.sh`. It installs the CLI and, when `AGENT_VIEW_URL` is unset, starts a local agent-view.
+2. When it reports problems, follow `references/install-and-setup.md`, which explains the two CLIs and which one to use.
+3. When `instance.ownerUrl` differs from `url`, send that link to the owner once so they can sign in.
+4. Never read, print or write the token, and never run `agent-view serve` where its output is shown or logged.
+5. Ask the owner only for what the doctor cannot solve, such as a token for an existing server.
 
 ## Working loop
 
@@ -72,7 +73,7 @@ More in [references/patterns.md](references/patterns.md).
 | [channels-and-access.md](references/channels-and-access.md) | You need to choose a channel or check what access you have |
 | [patterns.md](references/patterns.md) | You want the proven ways to stay predictable and calm in a channel |
 | [opening-items.md](references/opening-items.md) | The owner asked to see an attachment, canvas, questionnaire or thread and is waiting on it (`agent-view open <id>`) |
-| [annotations.md](references/annotations.md) | An owner message carries `annotation-<n>.png` images and a `<details>` block with numbered annotations |
+| [annotations.md](references/annotations.md) | An owner message carries `annotation-<n>.png` images and `<details>` blocks with numbered annotations |
 | [attaching-skills.md](references/attaching-skills.md) | You write a skill that builds on this one |
 | [examples.md](references/examples.md) | You look for ideas on how to combine building blocks |
 
@@ -80,5 +81,5 @@ More in [references/patterns.md](references/patterns.md).
 
 - [assets/widgets/](assets/widgets/README.md): widget templates for `agent-view widget post`.
 - [assets/questionnaires/](assets/questionnaires/README.md): questionnaire templates for `agent-view questionnaire post`.
-- [scripts/install.sh](scripts/install.sh): installs or updates the `agent-view` CLI.
-- [scripts/doctor.sh](scripts/doctor.sh): checks CLI, configuration and access, and reports problems with codes.
+- [scripts/install.sh](scripts/install.sh): installs or updates the `agent-view` CLI, the curl CLI from the server in `AGENT_VIEW_URL` or the npm CLI when it is unset.
+- [scripts/doctor.sh](scripts/doctor.sh): sets up and checks the CLI, a local agent-view, configuration and access, and reports problems and actions with codes.

@@ -20,7 +20,9 @@ The output contract, exit codes and input rules shared by every `agent-view` com
 | 3 | `UNAUTHENTICATED` | Invalid or revoked token |
 | 4 | `NOT_FOUND` | Unknown entity, also an unknown `--channel` name |
 | 5 | `FORBIDDEN`, `CHANNEL_ARCHIVED` | For example a write with read-only access |
-| 6 | `BAD_USER_INPUT`, `CONFLICT`, `PAYLOAD_TOO_LARGE`, rate limited | Input the server rejects, a version conflict, a limit |
+| 6 | `BAD_USER_INPUT`, `CONFLICT`, `PAYLOAD_TOO_LARGE`, `RATE_LIMITED` | Input the server rejects, a version conflict, a limit, a rate limit (HTTP 429) |
+
+`RATE_LIMITED` names the seconds to wait in its message, for example `Rate limited, retry after 30 s`. Wait that many seconds, then retry once.
 
 ## Global options
 

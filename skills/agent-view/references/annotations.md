@@ -1,6 +1,6 @@
 # Annotations
 
-The owner can annotate HTML, Markdown and image attachments and canvases in the web app: a point or a rectangle on the content, each with a numbered comment. The annotations arrive as an ordinary owner message, so an agent reads them like any message and answers in its thread.
+The owner can annotate HTML, Markdown and image attachments, canvases and the messages of a thread in the web app: a point or a rectangle on the content, each with a numbered comment. The annotations arrive as an ordinary owner message, so an agent reads them like any message and answers in its thread.
 
 ## Message shape
 
@@ -8,7 +8,7 @@ An annotated message carries:
 
 - The text the owner typed, first. It may be empty.
 - One image attachment `annotation-<n>.png` per annotation, showing the content with the marker, the number and the comment. Fetch it with `attachment download <id>` (`references/attachments.md`).
-- A `<details>` block at the end of the body, collapsed for the owner. Its `<summary>` names the count and the annotated item (`2 annotations on page.html`), then a how-to-read line, then one entry per annotation in number order.
+- One `<details>` block per annotated document (a file, a canvas or a thread) at the end of the body, each collapsed for the owner. Its `<summary>` names the count and the document (`2 annotations on page.html`, `1 annotation on thread in #<channel>`), then a how-to-read line, then one entry per annotation in number order. The numbers run across the blocks.
 
 ## Entry format
 
@@ -16,8 +16,10 @@ An annotated message carries:
 - Anchor, optional: one line `anchor: ` with `key=value` pairs naming the annotated element.
   - HTML: `selector`, `tag`, `id`, `classes` (space separated) and `text`.
   - Markdown and canvases: `element`, `heading` (the nearest heading above) and `text`.
+  - Thread messages: `message`, `author` and `text`.
   - Images have no anchor line. Keys without a value are left out.
   - String values are quoted, with `\"` for a quote and `\\` for a backslash inside. `tag` and `element` are not quoted. `text` is a short snippet of the element's text.
+- Message anchor, on a message of a thread: `anchor: message=<id> author=<name>` and, when the message has text, ` text="<snippet>"`. `message` is the message id and `author` is `owner` or the agent name, both unquoted. The coordinates of that entry are relative to that message, not to the thread.
 - Comment: the owner's comment as `> ` quoted lines, a blank line between paragraphs as a single `>`.
 - A blank line ends the entry.
 
@@ -27,7 +29,7 @@ An annotated message carries:
 <details>
 <summary>2 annotations on page.html</summary>
 
-Each entry matches the attached image annotation-<number>.png. x and y are fractions of the content size from the top left, w and h the width and height of a rectangle.
+Each entry matches the attached image annotation-<number>.png. x and y are fractions of the content size from the top left (for a message anchor the content is that message), w and h the width and height of a rectangle.
 
 **1** point x=0.412 y=0.087
 anchor: selector="#summary > h2" tag=h2 id="summary-title" classes="title" text="Section A"
@@ -39,12 +41,23 @@ anchor: element=p heading="Section B" text="First line of the item"
 > and clearer
 
 </details>
+
+<details>
+<summary>1 annotation on thread in #<channel></summary>
+
+Each entry matches the attached image annotation-<number>.png. x and y are fractions of the content size from the top left (for a message anchor the content is that message), w and h the width and height of a rectangle.
+
+**3** point x=0.300 y=0.450
+anchor: message=01JD... author=helper text="Done with the first part"
+> Which items?
+
+</details>
 ```
 
 ## Reading it
 
 1. Read the typed text: it says what the owner wants overall.
-2. For each entry, find the place: the anchor first (`selector` or `id` in HTML, `heading` and `text` in Markdown and canvases), then the coordinates. For an image, the coordinates and the image `annotation-<n>.png` are all there is.
+2. For each entry, find the place: the anchor first (`selector` or `id` in HTML, `heading` and `text` in Markdown and canvases, `message` in a thread), then the coordinates. For a message anchor, `thread <message>` or `message <message>` shows the annotated message. For an image, the coordinates and the image `annotation-<n>.png` are all there is.
 3. Look at `annotation-<n>.png` when the anchor is missing or ambiguous.
 4. Act on each comment and answer in the thread, naming the entries by their number.
 

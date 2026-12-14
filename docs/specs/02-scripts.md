@@ -1,69 +1,134 @@
 # 02 Scripts and tests
 
-All scripts are POSIX `sh`: first line `#!/bin/sh`, then `set -eu`, executable (`chmod +x`, mode `100755` in git), no comments, no bashisms, clean under `shellcheck --shell=sh`. They run with `sh <path>` as well as directly. No script reads `AGENT_VIEW_TOKEN` beyond testing that it is non-empty, and none prints, logs or writes it.
+All scripts are POSIX `sh`: first line `#!/bin/sh`, then `set -eu`, executable (`chmod +x`, mode `100755` in git), no comments, no bashisms, clean under `shellcheck --shell=sh`. They run with `sh <path>` as well as directly. No script reads `AGENT_VIEW_TOKEN` beyond testing that it is non-empty, and none prints, logs or writes it. The one place a script holds a token is the instance info of `agent-view serve` inside `doctor.sh` (below): it stays in a shell variable, is piped to `node` on stdin, and never reaches a file, stdout, stderr or a command line.
 
 ## Skill scripts
 
 Both live in `skills/agent-view/scripts/` and ship with the skill.
 
+### The two CLIs
+
+The `agent-view` CLI comes in two flavours (agent-view `docs/04-cli.md`, Instances and Bundle and distribution):
+
+| Flavour | Installed with | What it is |
+| --- | --- | --- |
+| curl CLI | `curl -fsSL <url>/cli/install.sh \| sh` from a running server | the single file `agent-view` in `$HOME/.local/bin` (or `AGENT_VIEW_INSTALL_DIR`), a client only. `agent-view serve` exits 2 with `This agent-view CLI has no server, install the package with npm i -g @agent-view/cli` |
+| npm CLI | `npm install -g @agent-view/cli@latest` | the same client plus the server, so it also has `serve`, `stop`, `status` (without a subcommand), `reload` and `dispatch` |
+
+The rule of choice, used by both scripts: `AGENT_VIEW_URL` set and non-empty means a server exists, so the curl CLI of that server is installed and the token comes from the owner. `AGENT_VIEW_URL` unset or empty means no server is known, so the npm CLI is installed and a local instance is started with `agent-view serve`.
+
 ### install.sh
 
-Installs the agent-view CLI from the instance the owner named.
+Installs the agent-view CLI, the curl CLI from the server in `AGENT_VIEW_URL` or the npm CLI when it is unset.
 
 Usage: `sh scripts/install.sh [--update]`.
 
 1. Arguments: none or `--update`. Anything else prints `install.sh: unknown argument '<arg>', usage: install.sh [--update]` to stderr and exits 2.
-2. Without `--update`, when `command -v agent-view` finds the CLI, it prints `agent-view is already installed: <path> (<version>)` (`<version>` from `agent-view --version`) and exits 0 without any download.
-3. `AGENT_VIEW_URL` unset or empty: stderr `install.sh: AGENT_VIEW_URL is not set, ask the owner for the agent-view URL and export it`, exit 2. A value that does not start with `http://` or `https://`: stderr `install.sh: AGENT_VIEW_URL must start with http:// or https://`, exit 2. Trailing `/` characters are removed.
-4. It downloads `<url>/cli/install.sh` with `curl -fsSL`, or with `wget -qO-` when `curl` is missing. Neither present: stderr `install.sh: curl or wget is required`, exit 1. A failed download: stderr `install.sh: download of <url>/cli/install.sh failed`, exit 1.
-5. It runs the downloaded installer with `sh`, so the installer's output (the installed path and version, the `PATH` hint) reaches stdout and `AGENT_VIEW_INSTALL_DIR` is honoured. A failing installer: stderr `install.sh: the agent-view installer failed`, exit 1. Otherwise exit 0.
+2. Without `--update`, when `command -v agent-view` finds the CLI, it prints `agent-view is already installed: <path> (<version>)` (`<version>` from `agent-view --version`) and exits 0 without any download or install, whichever flavour it is.
+3. `AGENT_VIEW_URL` set and non-empty: the curl CLI.
+   1. A value that does not start with `http://` or `https://`: stderr `install.sh: AGENT_VIEW_URL must start with http:// or https://`, exit 2. Trailing `/` characters are removed.
+   2. It downloads `<url>/cli/install.sh` with `curl -fsSL`, or with `wget -qO-` when `curl` is missing. Neither present: stderr `install.sh: curl or wget is required`, exit 1. A failed download: stderr `install.sh: download of <url>/cli/install.sh failed`, exit 1.
+   3. It runs the downloaded installer with `sh`, so the installer's output (the installed path and version, the `PATH` hint) reaches stdout and `AGENT_VIEW_INSTALL_DIR` is honoured. A failing installer: stderr `install.sh: the agent-view installer failed`, exit 1. Otherwise exit 0.
+4. `AGENT_VIEW_URL` unset or empty: the npm CLI.
+   1. `npm` not on `PATH`: stderr `install.sh: npm is required to install the agent-view CLI with a server, install Node.js 24 or newer with npm, or export AGENT_VIEW_URL of an existing agent-view server`, exit 1.
+   2. It runs `npm install -g @agent-view/cli@latest` with npm's stdout and stderr passed through. A non-zero exit: stderr `install.sh: npm install -g @agent-view/cli@latest failed`, exit 1.
+   3. It reads `<prefix>` from `npm prefix -g` and prints `Installed @agent-view/cli with npm into <prefix>/bin`. When `<prefix>/bin` is not one of the `:`-separated entries of `PATH`, it prints a second line `Add <prefix>/bin to your PATH to run agent-view`. Exit 0.
+
+`--update` skips step 2 and installs again with the same flavour rule. The npm CLI is updated with `npm install -g @agent-view/cli@latest`, the curl CLI with its installer.
 
 ### doctor.sh
 
-Checks the setup deterministically and prints one JSON document, so the agent asks the owner for exactly what is missing instead of guessing.
+Sets the CLI up to the point where `agent-view whoami` works, checks the setup deterministically and prints one JSON document, so the agent asks the owner for exactly what is missing instead of guessing. It installs the CLI and starts a local instance on its own when needed (the rule of choice above). The only thing it never solves is a token for an existing server: that stays `TOKEN_MISSING` and the agent asks the owner.
 
 Usage: `sh scripts/doctor.sh [--require <channel>:<read|write>]...`.
 
-Arguments: `--require` takes the next argument, `<channel>:read` or `<channel>:write`, where `<channel>` is non-empty, has no `:` and a leading `#` is removed. A malformed value prints `doctor.sh: --require takes <channel>:read or <channel>:write, got '<value>'` to stderr and exits 2. Any other argument prints `doctor.sh: unknown argument '<arg>', usage: doctor.sh [--require <channel>:<read|write>]...` and exits 2. Usage errors print no JSON.
+Arguments: `--require` takes the next argument, `<channel>:read` or `<channel>:write`, where `<channel>` is non-empty, has no `:` and a leading `#` is removed. A malformed value prints `doctor.sh: --require takes <channel>:read or <channel>:write, got '<value>'` to stderr and exits 2. Any other argument prints `doctor.sh: unknown argument '<arg>', usage: doctor.sh [--require <channel>:<read|write>]...` and exits 2. Usage errors print no JSON and install or start nothing.
 
-Checks, in this order. Each failed check adds one problem; later checks that need an earlier one are skipped:
+Mode: `remote` when `AGENT_VIEW_URL` is set and non-empty, `local` otherwise.
 
-| Step | Check | Problem code | `fix` |
-| --- | --- | --- | --- |
-| 1 | `node` is on `PATH` | `NODE_MISSING` | `Install Node.js 24 or newer` |
-| 1 | the major version of `node --version` is 24 or more | `NODE_TOO_OLD` | `Install Node.js 24 or newer` |
-| 2 | `agent-view` is on `PATH` | `CLI_MISSING` | `Run scripts/install.sh with AGENT_VIEW_URL set` |
-| 3 | `AGENT_VIEW_URL` is set and non-empty | `URL_MISSING` | `Ask the owner for the agent-view URL and export AGENT_VIEW_URL` |
-| 3 | it starts with `http://` or `https://` | `URL_INVALID` | `Export AGENT_VIEW_URL as an http or https URL` |
-| 4 | `AGENT_VIEW_TOKEN` is set and non-empty | `TOKEN_MISSING` | `Ask the owner to create an agent token and to export AGENT_VIEW_TOKEN in this environment` |
-| 5 | `agent-view whoami` exits 0 (only when steps 1 to 4 found no problem) | exit 3: `TOKEN_REJECTED`; exit 1: `SERVER_UNREACHABLE`; any other non-zero exit: `WHOAMI_FAILED` | `Ask the owner for a new agent token`; `Check AGENT_VIEW_URL and that the server is reachable`; `Run agent-view whoami and read the error` |
-| 6 | the agent has at least one channel | `NO_CHANNELS` | `Ask the owner to grant this agent access to a channel in the channel settings` |
-| 7 | `AGENT_VIEW_CHANNEL`, when set (leading `#` removed), is one of the agent's channels | `CHANNEL_NOT_ACCESSIBLE` | `Ask the owner to grant access to <channel>, or export AGENT_VIEW_CHANNEL with one of the listed channels` |
-| 8 | each `--require` channel, in argument order, is one of the agent's channels | `CHANNEL_MISSING` | `Ask the owner to grant <access> access to <channel>` |
-| 8 | a `--require <channel>:write` channel has `write` access | `CHANNEL_READ_ONLY` | `Ask the owner to grant write access to <channel>` |
+`install.sh` is the file `install.sh` in the directory of `doctor.sh`, run with `sh`. Its stdout and stderr go to the doctor's stderr, so stdout carries only the JSON. After every run of `install.sh` the doctor runs `hash -r` and resolves `agent-view` again with `command -v`.
 
-Steps 6 to 8 run only when step 5 succeeded. The `message` of a problem is one sentence that names the value checked (the channel, the node version, the exit code and the CLI's `error.code` for `WHOAMI_FAILED`), never the token.
+Steps, in this order. Each failed check adds one problem. A step that needs an earlier one is skipped when that one added a problem; "no problem so far" means `problems` is still empty.
+
+| Step | Mode | Check or action | Problem code | `fix` |
+| --- | --- | --- | --- | --- |
+| 1 | both | `node` is on `PATH` | `NODE_MISSING` | `Install Node.js 24 or newer` |
+| 1 | both | the major version of `node --version` is 24 or more | `NODE_TOO_OLD` | `Install Node.js 24 or newer` |
+| 2 | remote | `AGENT_VIEW_URL` starts with `http://` or `https://` | `URL_INVALID` | `Export AGENT_VIEW_URL as an http or https URL` |
+| 2 | local | `AGENT_VIEW_TOKEN` is unset or empty | `TOKEN_WITHOUT_URL` | `Ask the owner for the agent-view URL that belongs to the token and export AGENT_VIEW_URL, or unset AGENT_VIEW_TOKEN to use a local agent-view` |
+| 3 | both | `agent-view` is on `PATH`; when it is not and steps 1 and 2 added no problem, the doctor installs it (below) | `CLI_MISSING` (not installed because of an earlier problem), `NPM_MISSING`, `CLI_INSTALL_FAILED`, `NPM_INSTALL_FAILED`, `CLI_NOT_ON_PATH` | see the install table |
+| 4 | local | `agent-view serve` (below), only with no problem so far | `NPM_MISSING`, `NPM_INSTALL_FAILED`, `CLI_NOT_ON_PATH`, `CLI_NO_SERVER`, `SERVE_FAILED` | see the serve table |
+| 5 | remote | `AGENT_VIEW_TOKEN` is set and non-empty | `TOKEN_MISSING` | `Ask the owner to create an agent token and to export AGENT_VIEW_TOKEN in this environment` |
+| 6 | both | `agent-view whoami` exits 0, only with no problem so far | exit 3: `TOKEN_REJECTED`; exit 1: `SERVER_UNREACHABLE`; any other non-zero exit, or exit 0 without a readable agent and channels: `WHOAMI_FAILED` | see the whoami table |
+| 7 | both | the agent has at least one channel | `NO_CHANNELS` | `Ask the owner to grant this agent access to a channel in the channel settings` |
+| 8 | both | `AGENT_VIEW_CHANNEL`, when set (leading `#` removed), is one of the agent's channels | `CHANNEL_NOT_ACCESSIBLE` | `Ask the owner to grant access to <channel>, or export AGENT_VIEW_CHANNEL with one of the listed channels` |
+| 9 | both | each `--require` channel, in argument order, is one of the agent's channels | `CHANNEL_MISSING` | `Ask the owner to grant <access> access to <channel>` |
+| 9 | both | a `--require <channel>:write` channel has `write` access | `CHANNEL_READ_ONLY` | `Ask the owner to grant write access to <channel>` |
+
+Steps 7 to 9 run only when step 6 succeeded. In local mode the doctor never exports anything and never passes `--url`, `--token` or `--config`: `serve` and `whoami` run with the caller's environment and working directory, so `whoami` reaches the instance `serve` started through the CLI's own fallback (flags, then env, then the nearest running instance: `agent-view.yaml` in the working directory or a parent, else the default instance).
+
+Install in step 3, when `agent-view` is not on `PATH`:
+
+| Case | Result |
+| --- | --- |
+| step 1 or 2 added a problem | `CLI_MISSING`, message `The agent-view CLI is not on PATH and was not installed because of the problems above.`, fix `Fix the problems above and run scripts/doctor.sh again` |
+| remote | runs `install.sh`. Non-zero exit `<rc>`: `CLI_INSTALL_FAILED`, message `scripts/install.sh failed with exit code <rc>.`, fix `Run sh scripts/install.sh and read the error`. Exit 0: action `CLI_INSTALLED`; still not on `PATH`: `CLI_NOT_ON_PATH`, fix `Add <dir> to PATH`, `<dir>` being `AGENT_VIEW_INSTALL_DIR` when set and non-empty, else `$HOME/.local/bin` |
+| local, `npm` not on `PATH` | `NPM_MISSING`, message `npm is not on PATH, it installs the agent-view CLI with a server.`, fix `Install npm, it comes with Node.js, or ask the owner for the URL of an existing agent-view server and export AGENT_VIEW_URL` |
+| local | runs `install.sh`. Non-zero exit `<rc>`: `NPM_INSTALL_FAILED`, message `npm install -g @agent-view/cli@latest failed (install.sh exit code <rc>).`, fix `Run npm install -g @agent-view/cli@latest and read the error. When the global npm folder is not writable, run npm config set prefix ~/.local and add ~/.local/bin to PATH`. Exit 0: action `NPM_CLI_INSTALLED`; still not on `PATH`: `CLI_NOT_ON_PATH`, fix `Add <prefix>/bin to PATH`, `<prefix>` from `npm prefix -g` |
+
+Serve in step 4 (local only). `agent-view serve` runs without arguments. Its stdout is captured in a shell variable and piped to `node` on stdin; its stderr goes to a temporary file that is removed on exit. Every `{"warning": "..."}` line of that stderr is added to `warnings`, and `error.code` and `error.message` are read from its `{"error": {...}}` line.
+
+1. Exit 0: `node` reads the instance info and returns only `started`, `url`, `ownerUrl`, `config` and `log`, never `token`. `url` not a non-empty string or the output not JSON: `SERVE_FAILED`, message `agent-view serve exited 0 but printed no readable instance info.`. Otherwise `url` of the output becomes `url`, `instance` is set, and `started` true adds the action `INSTANCE_STARTED`.
+2. Exit 2 and the stderr contains `This agent-view CLI has no server`: the CLI is the curl CLI.
+   1. When this run has not run the npm install yet: `npm` not on `PATH` gives `NPM_MISSING` as in step 3 and ends step 4. Otherwise it runs `install.sh --update`; a non-zero exit gives `NPM_INSTALL_FAILED` as in step 3 and ends step 4, exit 0 adds `NPM_CLI_INSTALLED`.
+   2. When `command -v agent-view` now finds nothing: `CLI_NOT_ON_PATH` with `Add <prefix>/bin to PATH`, end of step 4. When it still names the same path as the CLI without a server and that path is a regular file (not a symlink): the doctor removes the file, adds the action `CURL_CLI_REMOVED` and resolves `agent-view` again; nothing found gives `CLI_NOT_ON_PATH` as before and ends step 4.
+   3. It runs `agent-view serve` once more, with the rules of this list. When it again reports no server: `CLI_NO_SERVER`, message `The agent-view CLI at <path> has no server.`, fix `Remove <path> or put <prefix>/bin before its folder on PATH`.
+3. Any other non-zero exit `<rc>`: `SERVE_FAILED`, message `agent-view serve failed with exit code <rc>` followed by `, error code <code>` and `: <error message>` when the stderr had them, and `.`. Fix for every `SERVE_FAILED`: `Read the error in the message, agent-view status shows the instance and its config`.
+
+`whoami` in step 6, fixes by mode:
+
+| Problem | remote `fix` | local `fix` |
+| --- | --- | --- |
+| `TOKEN_REJECTED` | `Ask the owner for a new agent token` | `Ask the owner to rotate the token of agent <agent> in the agent-view settings, the instance writes the new token file itself`, `<agent>` being `agent` when the name is unknown |
+| `SERVER_UNREACHABLE` | `Check AGENT_VIEW_URL and that the server is reachable` | `Run agent-view status and read the server log <log>`, `<log>` from `instance.log` |
+| `WHOAMI_FAILED` | `Run agent-view whoami and read the error` | `Run agent-view whoami and read the error` |
+
+The `message` of a problem is one sentence that names the value checked (the channel, the node version, the path, the exit code and, for `WHOAMI_FAILED` and `SERVE_FAILED`, the CLI's `error.code` and `error.message`), never the token. `TOKEN_REJECTED` and `SERVER_UNREACHABLE` name the exit code and the `error.code`.
+
+Actions, one entry each in `actions` in the order they happened:
+
+| Code | `message` |
+| --- | --- |
+| `CLI_INSTALLED` | `Installed the agent-view CLI from <url>/cli/install.sh.` |
+| `NPM_CLI_INSTALLED` | `Installed the latest @agent-view/cli with npm.` |
+| `CURL_CLI_REMOVED` | `Removed <path>, an agent-view CLI without a server.` |
+| `INSTANCE_STARTED` | `Started a local agent-view at <url>.` |
 
 Output: one line of JSON on stdout, keys in this order:
 
 ```json
-{"ok":false,"cli":{"path":"/home/me/.local/bin/agent-view","version":"0.1.0"},"node":"v24.3.0","url":"https://chat.example.com","tokenSet":true,"channel":"general","agent":"helper","serverVersion":"0.1.0","channels":[{"name":"general","access":"write"},{"name":"archive","access":"read"}],"problems":[{"code":"CHANNEL_READ_ONLY","message":"The channel archive is read only for agent helper.","fix":"Ask the owner to grant write access to archive"}],"warnings":[]}
+{"ok":true,"mode":"local","cli":{"path":"/home/me/.local/share/npm/bin/agent-view","version":"0.4.0"},"node":"v24.3.0","url":"http://localhost:3300","tokenSet":false,"instance":{"started":true,"ownerUrl":"http://localhost:3300/setup?code=ABCD-EFGH","config":"/home/me/.local/share/agent-view/default/agent-view.yaml","log":"/home/me/.local/share/agent-view/default/.agent-view/server.log"},"channel":null,"agent":"agent","serverVersion":"0.4.0","channels":[{"name":"general","access":"write"}],"actions":[{"code":"NPM_CLI_INSTALLED","message":"Installed the latest @agent-view/cli with npm."},{"code":"INSTANCE_STARTED","message":"Started a local agent-view at http://localhost:3300."}],"problems":[],"warnings":[]}
 ```
 
 | Key | Value |
 | --- | --- |
 | `ok` | `true` when `problems` is empty |
-| `cli` | `path` from `command -v agent-view` and `version` from `agent-view --version`, both `null` when the CLI is missing |
+| `mode` | `remote` or `local` |
+| `cli` | `path` from `command -v agent-view` and `version` from `agent-view --version` after every install, both `null` when the CLI is missing |
 | `node` | `node --version`, `null` when missing |
-| `url` | `AGENT_VIEW_URL` without trailing `/`, `null` when unset or empty |
+| `url` | remote: `AGENT_VIEW_URL` without trailing `/`. Local: `url` of the instance info, `null` when `serve` did not succeed |
 | `tokenSet` | whether `AGENT_VIEW_TOKEN` is non-empty |
+| `instance` | local and `serve` succeeded: `started`, `ownerUrl`, `config` and `log` of the instance info (`ownerUrl`, `config` and `log` `null` when missing), otherwise `null` |
 | `channel` | `AGENT_VIEW_CHANNEL` without a leading `#`, `null` when unset or empty |
 | `agent`, `serverVersion` | from `whoami`, `null` when it did not run or failed |
 | `channels` | `name` and `access` (`read` or `write`) of every channel from `whoami`, in its order, `[]` when it did not run or failed |
-| `problems` | `{ code, message, fix }` in check order |
-| `warnings` | the text of every `{"warning": "..."}` line the CLI wrote to stderr during `whoami` (the version mismatch warning) |
+| `actions` | `{ code, message }` of every install, removal and start the run did, `[]` for none |
+| `problems` | `{ code, message, fix }` in step order |
+| `warnings` | the text of every `{"warning": "..."}` line the CLI wrote to stderr during `serve` and `whoami`, in that order (the version mismatch warning, the bind and dispatcher warnings of `serve`) |
 
-The JSON is valid also when `node` is missing: the script escapes strings itself (`\`, `"` and control characters). It may use `node` to read the `whoami` output when `node` is present. Exit 0 when `ok`, 1 otherwise.
+`ownerUrl` differs from `url` while the owner has not signed in to a new instance: it is the one-click setup link. It is a login code for the owner's browser, not an agent credential, and the skill sends it to the owner once.
+
+The JSON is valid also when `node` is missing: the script escapes strings itself (`\`, `"` and control characters). It uses `node` to read the `serve` and `whoami` output when `node` is present. Exit 0 when `ok`, 1 otherwise.
 
 ## Kitchen skill scripts
 
@@ -210,13 +275,13 @@ Usage: `sh scripts/test.sh`. Runs every `tests/*.test.sh` of the repository in n
 
 ## Tests
 
-Each `tests/<name>.test.sh` is POSIX `sh`, needs no network and no real agent-view server or token, writes only below `.cache/tests/<name>/` of the repository (removed and recreated at its start), and exits non-zero on the first failed assertion with a line `FAIL: <case>: <what>`. Stub commands are small `sh` scripts written into a stub directory that is put first on `PATH`. Cases that need a command to be missing use `PATH=<stub dir>:/usr/bin:/bin`, with a symlink to the real `node` in the stub directory when the case needs `node`.
+Each `tests/<name>.test.sh` is POSIX `sh`, needs no network and no real agent-view server or token, writes only below `.cache/tests/<name>/` of the repository (removed and recreated at its start), and exits non-zero on the first failed assertion with a line `FAIL: <case>: <what>`. Stub commands (`agent-view`, `curl`, `wget`, `npm`, `node`) are small `sh` scripts written into a stub directory that is put first on `PATH`. Cases that need a command to be missing use `PATH=<stub dir>:/usr/bin:/bin`, with a symlink to the real `node` in the stub directory when the case needs `node`. `install.test.sh` and `doctor.test.sh` never put `/usr/bin` or `/bin` on `PATH`: their `PATH` is the stub directory and a tools directory of symlinks to exactly the system utilities the scripts need (for example `sh`, `awk`, `sed`, `grep`, `cat`, `head`, `mktemp`, `rm`, `dirname`, `env`), so a real `npm`, `curl`, `wget` or `agent-view` can never run, and a missing command is a stub left out.
 
 | File | Cases |
 | --- | --- |
 | `validate-skills.test.sh` | the repository itself passes; a valid fixture skill passes; one fixture per problem of the validate-skills table fails with exit 1 and its exact problem line (missing `SKILL.md`, file in `skills/`, no opening fence, no closing fence, no name, name with upper case, name with `--`, name 65 characters, name not equal to the directory, no description, description of 1025 characters, `SKILL.md` of 500 lines, invalid JSON, dead link, absolute link); a link inside a fenced code block, inside an inline code span, an `https://` link, a `#fragment` link and a link with a fragment to an existing file are not problems; a 1024 character description and a 499 line `SKILL.md` pass |
 | `check-templates.test.sh` | without `agent-view` on `PATH` it prints the skipped line and exits 0; with a stub that exits 1 every template passes and the stub received the exact arguments above; with a stub that exits 2 for one file that file is reported with the stub's stderr and the script exits 1 |
-| `install.test.sh` | an installed stub CLI: the already-installed line, exit 0 and no download; `--update` downloads anyway; unset URL and a URL without scheme exit 2 with their messages; a URL with a trailing `/` downloads `<url>/cli/install.sh` without a double slash; a failing `curl` stub exits 1 with the download message; a failing installer exits 1 with its message; an unknown argument exits 2; with `AGENT_VIEW_TOKEN=avt_secret_test` the string never appears in stdout or stderr of any case |
+| `install.test.sh` | an installed stub CLI: the already-installed line, exit 0 and no download or npm call, with and without `AGENT_VIEW_URL`; with `AGENT_VIEW_URL`: `--update` downloads anyway; a URL without scheme exits 2 with its message; a URL with a trailing `/` downloads `<url>/cli/install.sh` without a double slash; a failing `curl` stub exits 1 with the download message; a failing installer exits 1 with its message. Without `AGENT_VIEW_URL` (stub `npm` recording its arguments, answering `prefix -g` with a stub prefix): it runs exactly `npm install -g @agent-view/cli@latest` and prints the installed line; `--update` with an installed CLI runs npm anyway; without `npm` on `PATH` it exits 1 with its message and calls nothing; a failing `npm install` exits 1 with its message; the `PATH` hint line appears only when `<prefix>/bin` is not on `PATH`. An unknown argument exits 2; with `AGENT_VIEW_TOKEN=avt_secret_test` the string never appears in stdout or stderr of any case |
 | `timer.test.sh` | `TZ=UTC`, stub `agent-view` recording its arguments and stdin; `start <id> Pasta 9 --now 2026-12-10T18:00:00Z` calls `widget post - --reply <id> --body Timer: Pasta` with a widget JSON-equal to `skills/av-kitchen-brain/assets/widgets/timer.json`, then `pin <timer id>`, and prints the start line; the durations `9m`, `90s` and `1m30s` give their end times; a bad duration, an empty and a 41 character label and an unknown subcommand exit 2 with their messages and no `agent-view` call; `tick` half way prints `running` and sets progress 50 and the remaining time; `tick` after the end sets the done widget, unpins and prints `finished`; `tick` on a done widget and `cancel` on a cancelled one call only `widget get`; `cancel` on a running timer sets the cancelled widget and unpins; a definition with upper-case `type` and `tone` from the stub is read; a widget without a timer exits 1 with its message; a failing `widget get` exits 1 with the stub's stderr and the failure line; without `node` it exits 2; every printed line parses with `JSON.parse` |
 | `reminders.test.sh` | `TZ=UTC`, stub `agent-view` recording its arguments and stdin and answering `canvas list`, `get`, `create` and `update` from fixture files; `add` of `daily 17:00` before and after 17:00 gives today and tomorrow; `add` of a future `once` creates the exact body of 02; a past `once`, a bad schedule, a bad action, a 61 character name and a 201 character prompt exit 2 without an `agent-view` call; a prompt with `"` and `\` round-trips through `add` and `tick`; `--channel kitchen` reaches `canvas list` and `canvas create` as the global option; `tick` with a due `daily` entry updates only the `next:` line with `--base-version`, reports it in `due` and the new `next`; a due `once` entry gets `enabled: false` and `next` `null`; an entry 61 minutes late is `skipped` and advanced; a future entry and a disabled entry cause no update, and `nextInSeconds` is the time to the earliest enabled one; canvases without the `Reminder: ` prefix are never read; a canvas without frontmatter or with a bad `next` is in `errors` while the others are handled; one `CONFLICT` (exit 6) is retried after a fresh `get`, three conflicts give `conflict after 3 attempts`; a failing `canvas list` exits 1; every printed line parses with `JSON.parse` |
-| `doctor.test.sh` | all good: `ok` true, exit 0, every key in order; each problem code of the doctor table with its scenario and exit 1 (`NODE_MISSING` and `NODE_TOO_OLD` through stubs of `node`, `CLI_MISSING` without the CLI); `WHOAMI_FAILED` names the CLI's `error.code`; steps 6 to 8 skipped after a failed `whoami`; the version warning lands in `warnings`; a channel with a leading `#` in `AGENT_VIEW_CHANNEL` and in `--require` is matched without it; both usage errors exit 2 without JSON; every printed document parses with `JSON.parse`; with `AGENT_VIEW_TOKEN=avt_secret_test` the string never appears in any output |
+| `doctor.test.sh` | stubs for `agent-view` (answering `--version`, `serve` and `whoami` from per-case fixtures and recording its calls), `npm` (an `install` that writes an npm `agent-view` stub into the stub prefix `bin`, `prefix -g`) and `curl` (serving a stub installer that writes a curl `agent-view` stub into `AGENT_VIEW_INSTALL_DIR`), `TMPDIR` and `HOME` below the case directory. Remote: all good: `ok` true, `mode` `remote`, exit 0, every key in order, `instance` `null`, `actions` `[]`; a missing CLI is installed through `install.sh` from `<url>/cli/install.sh` with the action `CLI_INSTALLED`; `URL_INVALID`, `TOKEN_MISSING` (no `whoami` call), `CLI_INSTALL_FAILED` and `CLI_NOT_ON_PATH` with their fixes; `serve` is never called. Local: a running npm CLI: `serve` once without arguments, `whoami` without `AGENT_VIEW_URL` and `AGENT_VIEW_TOKEN` in its environment, `url` and `instance` from the instance info, `INSTANCE_STARTED` only for `started` true; no CLI: `npm install -g @agent-view/cli@latest`, then `serve`, actions `NPM_CLI_INSTALLED` and `INSTANCE_STARTED`; a curl CLI whose `serve` exits 2 with the no-server message: npm install, the curl file removed with `CURL_CLI_REMOVED`, `serve` again with the npm CLI, `ok` true; the same with the curl CLI as a symlink: not removed, `CLI_NO_SERVER`; `NPM_MISSING`, `NPM_INSTALL_FAILED`, `CLI_NOT_ON_PATH`, `SERVE_FAILED` (exit 1 with an `error.code` and message in the message, and exit 0 with output that is not JSON), `TOKEN_WITHOUT_URL` (no install, no `serve`) with their fixes; a `serve` warning lands in `warnings`; `ownerUrl` and `config` `null` in the instance info give `null` in `instance`. Both modes: each other problem code of the doctor table with its scenario and exit 1 (`NODE_MISSING` and `NODE_TOO_OLD` through stubs of `node`, `CLI_MISSING` without the CLI after `NODE_MISSING`), the local and remote fixes of `TOKEN_REJECTED` and `SERVER_UNREACHABLE`; `WHOAMI_FAILED` names the CLI's `error.code`; steps 7 to 9 skipped after a failed `whoami`; the version warning lands in `warnings`; a channel with a leading `#` in `AGENT_VIEW_CHANNEL` and in `--require` is matched without it; both usage errors exit 2 without JSON and without any stub call; every printed document parses with `JSON.parse`; the stub `serve` prints the token `avt_secret_test` in its instance info and `AGENT_VIEW_TOKEN=avt_secret_test` is used in the remote cases, and the string never appears in stdout, stderr or any file below the case directory outside the stub fixtures |

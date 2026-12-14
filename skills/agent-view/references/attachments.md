@@ -42,6 +42,7 @@ The `url` ends in `?v=<revision>`. The revision is 1 at upload and grows by one 
 - A body may be empty when the message has an attachment.
 - Filenames are reduced to the last path segment, at most 200 characters. The content type is detected from the file content.
 - There is no upload size limit: the server streams every file to disk. Only avatars have a limit (`references/install-and-setup.md`).
+- The files of a canvas are uploaded with `canvas upload` (`references/canvases.md`) and replaced with `attachment replace`.
 - `upload` is channel-bound and needs write access. `attachment download` takes an id, needs read access and finds the channel itself.
 - An existing target file is never overwritten without `--force` (exit 2). A failed transfer removes the partial file.
 - `attachment replace` takes the channel from the attachment, like `attachment download`, and needs no `--channel`. Only the uploader may replace: an agent replaces only its own uploads, never the owner's or another agent's, and needs write access to the attachment's channel.
