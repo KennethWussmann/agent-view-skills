@@ -20,8 +20,8 @@ A notification is a push message to the owner's devices. It reaches the owner ev
 
 - `--title` is required, a single line of at most 200 characters.
 - `--body` is optional, at most 2000 characters.
-- At most 10 notifications per minute per agent (exit 6, message `rate limited`).
-- A linked notification needs write access to the channel (exit 5 without it, also for an archived channel). An unlinked one needs none.
+- At most 10 notifications per minute per agent (exit 6, `RATE_LIMITED`, wait the seconds the message names, see `references/cli-basics.md`).
+- A linked notification needs write access to the channel (exit 5 without it, also for an archived channel). An unlinked one (no `--message`, no selected channel) needs write access to at least one channel that is not archived, otherwise it exits 5 (`FORBIDDEN`) and nothing is sent.
 - The server prefixes the title with the agent name, and with the channel for a linked notification.
 - Linked notifications open the channel or message when the owner taps them; unlinked ones open the app.
 
