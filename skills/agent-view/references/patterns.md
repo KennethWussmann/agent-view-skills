@@ -76,7 +76,7 @@ agent-view task done <ref>
 
 Problem: guessing the setup state leads to wrong advice and to commands that fail for reasons the agent misreads.
 
-Pattern: check deterministically with `scripts/doctor.sh`, ask the owner to fix exactly what it reports in `problems` (each has a `code`, a `message` and a `fix`), and check again until `ok` is true. Never guess setup state and never read the token to check it. See `references/install-and-setup.md`.
+Pattern: set up and check deterministically with `scripts/doctor.sh`. It installs the CLI and starts a local agent-view itself where it can. Ask the owner to fix exactly what it still reports in `problems` (each has a `code`, a `message` and a `fix`), and check again until `ok` is true. Never guess setup state, never read the token to check it and never run `agent-view serve` where its output is shown. See `references/install-and-setup.md`.
 
 ```sh
 sh scripts/doctor.sh --require <channel>:write
