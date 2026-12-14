@@ -156,7 +156,6 @@ cli_version=""
 agent=""
 server_version=""
 channels=""
-node_ok=0
 npm_installed=0
 url=""
 token_set=false
@@ -170,9 +169,7 @@ if command -v node >/dev/null 2>&1; then
   case "$major" in
     '' | *[!0-9]*) major=0 ;;
   esac
-  if [ "$major" -ge 24 ]; then
-    node_ok=1
-  else
+  if [ "$major" -lt 24 ]; then
     problem NODE_TOO_OLD "Node.js ${node_version:-of unknown version} is older than 24." "Install Node.js 24 or newer"
   fi
 else
@@ -265,7 +262,7 @@ fi
 serve_result=""
 
 serve_attempt() {
-  serve_result=done
+  serve_result='done'
   serve_rc=0
   serve_out=$(agent-view serve 2>"$errfile") || serve_rc=$?
   add_warnings
@@ -314,7 +311,7 @@ serve_attempt() {
 }
 
 recover_no_server() {
-  serve_result=done
+  serve_result='done'
   old_path=$cli_path
   if [ "$npm_installed" -eq 0 ]; then
     if ! command -v npm >/dev/null 2>&1; then
