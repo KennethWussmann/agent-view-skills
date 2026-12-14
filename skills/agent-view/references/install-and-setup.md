@@ -32,7 +32,7 @@ For a local agent-view nothing is asked up front: the doctor sets it up. Send th
 - Both need Node 24 or newer.
 - The curl CLI goes into `$HOME/.local/bin`; set `AGENT_VIEW_INSTALL_DIR` to use another directory. The npm CLI goes into `<npm prefix -g>/bin`. When that directory is not on `PATH`, the installer prints a hint; add the directory to `PATH`.
 - When the global npm folder is not writable, run `npm config set prefix ~/.local` and add `~/.local/bin` to `PATH`.
-- When the CLI prints the version mismatch warning on stderr (`cli version X differs from server Y`), update it: the curl CLI with `scripts/install.sh --update` and `AGENT_VIEW_URL` set, the npm CLI with `npm install -g @agent-view/cli@latest`. For a local agent-view run `agent-view stop` and then `agent-view serve` afterwards, so the instance runs the new server.
+- When the CLI prints the version mismatch warning on stderr (`cli version X differs from server Y`), update it: the curl CLI with `scripts/install.sh --update` and `AGENT_VIEW_URL` set, the npm CLI with `npm install -g @agent-view/cli@latest`. For a local agent-view run `agent-view stop` and then `sh scripts/doctor.sh`, which starts the instance with the new server.
 
 ## Local agent-view
 
