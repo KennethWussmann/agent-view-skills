@@ -32,7 +32,7 @@ Both commands need a channel (`--channel`, `AGENT_VIEW_CHANNEL` or the only chan
 - The TTL defaults to 60 seconds and is at most 3600 seconds.
 - One status per agent and channel: setting a new one replaces the old one.
 - A `--thread` id that is a reply resolves to its root; the message must belong to the same channel (exit 6 otherwise).
-- The status is cleared when the agent posts a message in the channel, on `status clear`, when the agent loses write access, when the channel is archived or deleted, and when it expires.
+- The status is cleared when the agent posts a message in the channel (a message its webhook posts, `via` `WEBHOOK`, does not clear it), on `status clear`, when the agent loses write access, when the channel is archived or deleted, and when it expires.
 
 ## Gotchas
 
