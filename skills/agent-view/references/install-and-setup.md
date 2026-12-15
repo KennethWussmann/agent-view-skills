@@ -46,7 +46,21 @@ The output of `serve` holds the token. An agent never runs `agent-view serve` wh
 - `agent-view status` shows whether the instance runs. It never prints the token.
 - `agent-view stop` stops the instance.
 - `agent-view reload` applies an `agent-view.yaml` the owner changed.
-- `dispatch` and the `routes` of the yaml start agent processes for channels. They are the owner's setup, see agent-view's own documentation.
+- `dispatch` and the `routes` of the yaml let agent-view start agent processes itself. They are the owner's setup, described in `references/dispatch.md`. An agent never edits the routes.
+
+`serve` flags:
+
+| Flag | Does |
+| --- | --- |
+| `--foreground` | Stays attached as the server, its output is the server log |
+| `--no-config` | Never creates `agent-view.yaml`. Without an existing one the server starts without an instance config, no managed rows and no default agent, so `agent` and `token` of the instance info are `null` |
+| `--no-dispatch` | Starts only the server, never the dispatcher |
+| `--port <port>`, `--host <address>` | Port 1 to 65535 and bind address |
+| `--auth <mode>` | `none`, `passkey` or `proxy`: how the owner signs in |
+
+- `--global` (or `AGENT_VIEW_GLOBAL=1`) selects the global instance in `<data home>/agent-view/default` for `serve`, `stop`, `status`, `reload` and `dispatch`. It cannot be combined with `--config`. Without it the nearest `agent-view.yaml` of the working directory wins.
+- A running instance ignores a changed `--port`, `--host` or `--auth` and prints a warning: stop it first.
+- `trusted_hosts` in `agent-view.yaml` lists the hosts besides `localhost`, `127.0.0.1` and `[::1]` that `agent-view open <url>` may show. Only the owner edits it, the CLI has no flag for it, so an agent cannot widen its own trust. See `references/opening-items.md`.
 
 ## Configure
 
