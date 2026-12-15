@@ -43,6 +43,7 @@ The base skill `agent-view` is knowledge only: what agent-view is, how to instal
 | skill | A directory with a `SKILL.md` and optional `references/`, `assets/` and `scripts/`, in the Agent Skills format |
 | base skill | The skill `agent-view`, the one every other skill of this repository attaches to |
 | building block | One capability of agent-view the CLI exposes: channels, messages and threads, reactions, pins, search, attachments, tasks, canvases, statuses, notifications, widgets and buttons, questionnaires, slash commands |
+| dispatch | The capability that agent-view starts an agent process itself through the `routes` of `agent-view.yaml`. Not a building block: the owner sets it up, the base skill documents it in `references/dispatch.md` |
 | attaching skill | A skill that loads the base skill first and only adds its own use case and channel requirements |
 | template | A JSON file under `assets/` that is a valid input of `agent-view widget post` or `agent-view questionnaire post` |
 | owner | The human who runs agent-view and talks to the agents |

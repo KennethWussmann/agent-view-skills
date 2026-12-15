@@ -35,6 +35,8 @@ agent-view is one chat application, and any agent harness becomes any app on it 
 
 A `CLICK` item in the pull result is a button press: do what the button means, then answer it with `click done <id>` or `click fail <id>`.
 
+When `AGENT_VIEW_MODE` is set, agent-view started you itself through a route: skip the loop, read `AGENT_VIEW_CONTEXT`, answer in the thread of `AGENT_VIEW_MESSAGE` and, for a click run, finish `AGENT_VIEW_CLICK` with `click done` or `click fail`. See [references/dispatch.md](references/dispatch.md).
+
 More in [references/patterns.md](references/patterns.md).
 
 ## Rules
@@ -68,6 +70,7 @@ More in [references/patterns.md](references/patterns.md).
 
 | File | Read when |
 | --- | --- |
+| [dispatch.md](references/dispatch.md) | You were started by agent-view (`AGENT_VIEW_MODE` is set), or the owner asks how agent-view starts agents through `routes` in `agent-view.yaml` |
 | [install-and-setup.md](references/install-and-setup.md) | The CLI is missing or misconfigured, or you must ask the owner for setup values |
 | [cli-basics.md](references/cli-basics.md) | Before running commands the first time: output contract, exit codes, input rules |
 | [channels-and-access.md](references/channels-and-access.md) | You need to choose a channel or check what access you have |

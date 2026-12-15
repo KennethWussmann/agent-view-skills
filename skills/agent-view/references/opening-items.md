@@ -23,7 +23,7 @@
 ## Limits and rules
 
 - `open <id>` takes ids only, never a path or file. Post or upload the item first, then open it by the id from the output.
-- `open <url|port>` accepts only `http` and `https` URLs on `localhost`, `127.0.0.1` and `[::1]`, never the agent-view origin. A bare port such as `5173` means `http://localhost:5173/`. Another host, the agent-view origin or a port outside 1 to 65535 exits 2 before anything is sent. `--reply` and `--body` with an id exit 2 (`--reply and --body only apply to a URL or port`).
+- `open <url|port>` accepts only `http` and `https` URLs on `localhost`, `127.0.0.1` and `[::1]` and on the hosts of `trusted_hosts` in `agent-view.yaml` (any port, `*.example.com` matches subdomains but not `example.com`), never the agent-view origin. Only the owner edits `trusted_hosts`, the CLI has no flag for it. A bare port such as `5173` means `http://localhost:5173/`. Another host, the agent-view origin or a port outside 1 to 65535 exits 2 before anything is sent. `--reply` and `--body` with an id exit 2 (`--reply and --body only apply to a URL or port`).
 - A URL or port is channel-bound like `post`: `--channel` over `AGENT_VIEW_CHANNEL` over the only channel; with `--reply` the channel comes from the replied message. The exit codes of `post` and `reply` apply, then those below.
 - The owner's browser must reach the port itself, agent-view never proxies it. The browser asks the owner once per origin and browser session before it loads the page, so `opened` true means the pane is shown, not that the page loaded.
 - The id is taken as given, there is no kind argument: an attachment, a canvas, a questionnaire or a message, in that order of lookup.

@@ -31,6 +31,8 @@ The output contract, exit codes and input rules shared by every `agent-view` com
 | `--url <baseUrl>` | Instance URL, wins over `AGENT_VIEW_URL` |
 | `--token <token>` | Agent token, wins over `AGENT_VIEW_TOKEN`, avoid it |
 | `--channel <name>` | Channel, wins over `AGENT_VIEW_CHANNEL`, repeatable for `pull` |
+| `--config <path>` | Selects the instance by its `agent-view.yaml` or folder, wins over `AGENT_VIEW_CONFIG` |
+| `--global` | Selects the global instance, the same as `AGENT_VIEW_GLOBAL=1`, not together with `--config` |
 | `--pretty` | Indented JSON, plain text errors and warnings |
 | `--version` | Prints the CLI version |
 | `--help` | Prints help, `agent-view <command> --help` for one command |
